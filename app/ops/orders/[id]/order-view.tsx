@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { FLAG_LABELS, formatDate, SERVICE_LABELS, STAGE_LABELS } from "../../../../lib/labels";
 import type { OrderDetails } from "../../../../lib/order-details";
+import type { HistoryEvent } from "../../../../lib/order-history";
 import { ON_HOLD, STAGES } from "../../../../lib/orders";
 import { Icon } from "../../../ui-icon";
 import { CopyReference } from "../../copy-reference";
+import { OrderHistory } from "./order-history";
 import detail from "./order.module.css";
 import styles from "../../ops.module.css";
 import { StageMenu } from "../../stage-menu";
@@ -14,12 +16,20 @@ import { useSavedData } from "../../use-saved-data";
 import { useStageChange } from "../../use-stage-change";
 
 export function OrderView({ id }: { id: string }) {
-  const { data, busy, failed, notFound, refresh } = useSavedData<{ order: OrderDetails }>(
-    `/api/orders/${encodeURIComponent(id)}`,
-  );
+  const url = `/api/orders/${encodeURIComponent(id)}`;
+  const { data, busy, failed, notFound, refresh } = useSavedData<{ order: OrderDetails }>(url);
+  // Read separately, so a history problem never hides the order itself.
+  const history = useSavedData<{ events: HistoryEvent[] }>(`${url}/history`);
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const stageChange = useStageChange({ busy, refresh, fallbackFocus: headingRef });
+  const stageChange = useStageChange({
+    busy: busy || history.busy,
+    refresh() {
+      refresh();
+      history.refresh();
+    },
+    fallbackFocus: headingRef,
+  });
   const announce = useCallback((text: string) => {
     // A new id makes screen readers repeat a message that has not changed.
     setAnnouncement(({ id: previous }) => ({ id: previous + 1, text }));
@@ -151,6 +161,14 @@ export function OrderView({ id }: { id: string }) {
               </div>
             </div>
           </section>
+
+          <OrderHistory
+            orderId={order.id}
+            events={history.data?.events}
+            busy={history.busy}
+            failed={history.failed}
+            onRetry={history.refresh}
+          />
         </div>
       )}
     </>

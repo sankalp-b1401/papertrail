@@ -34,6 +34,11 @@ export function formatDate(isoDate: string) {
   return `${day} ${MONTHS[Number(month) - 1].slice(0, 3)} ${year}`;
 }
 
+/** "2027-01-07T09:15:30.000Z" becomes "07 Jan 2027, 09:15 UTC". */
+export function formatDateTime(isoInstant: string) {
+  return `${formatDate(isoInstant.slice(0, 10))}, ${isoInstant.slice(11, 16)} UTC`;
+}
+
 /** "2027-01-07" becomes "7 January 2027". */
 export function formatLongDate(isoDate: string) {
   const [year, month, day] = isoDate.split("-");

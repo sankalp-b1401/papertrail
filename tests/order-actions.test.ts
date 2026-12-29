@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { POST } from "../app/api/orders/[id]/actions/route";
+import { GET as GET_HISTORY } from "../app/api/orders/[id]/history/route";
 import { GET } from "../app/api/orders/[id]/route";
+import { formatDateTime } from "../lib/labels";
 import { parseSeedRows, seedOrders } from "../lib/seed";
 import { createTestDb } from "./test-db";
 
@@ -327,5 +329,59 @@ describe("order details", () => {
   test("400 for a malformed ID and 404 for one that does not exist", async () => {
     expect((await get("PT-1009")).status).toBe(400);
     expect((await get(crypto.randomUUID())).status).toBe(404);
+  });
+});
+
+describe("order history", () => {
+  function getHistory(id: string) {
+    return GET_HISTORY(new Request(`http://localhost/api/orders/${id}/history`), context(id));
+  }
+
+  async function readHistory(reference: string) {
+    const response = await getHistory((await find(reference)).id);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    return (await response.json()).events;
+  }
+
+  test("is empty for every seeded order", async () => {
+    for (const { reference } of seedRows) expect(await readHistory(reference)).toEqual([]);
+  });
+
+  test("lists what changed, who and when, newest first, and writes nothing", async () => {
+    await act(RECEIVED, { action: "hold", actor: "Asha", reason: "Scan unreadable" });
+    await act(DOCS_CHECKED, { action: "advance", actor: "Someone else" });
+    await act(RECEIVED, { action: "resume", actor: "Ravi" });
+    await act(RECEIVED, { action: "advance", actor: "Meera" });
+    const before = await readAll();
+    const [first, second, third] = (await find(RECEIVED)).events.map((event) =>
+      event.atUtc.toISOString(),
+    );
+
+    expect(await readHistory(RECEIVED)).toEqual([
+      { sequence: 3, action: "advance", fromStage: "RECEIVED", toStage: "DOCS_CHECKED", actor: "Meera", atUtc: third, reason: null },
+      { sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", actor: "Ravi", atUtc: second, reason: null },
+      { sequence: 1, action: "hold", fromStage: "RECEIVED", toStage: "ON_HOLD", actor: "Asha", atUtc: first, reason: "Scan unreadable" },
+    ]);
+    expect(await readAll()).toEqual(before);
+  });
+
+  test("sorts by number, not by text or time", async () => {
+    for (let round = 0; round < 6; round += 1) {
+      await act(SUBMITTED, { action: "hold", reason: "Waiting" });
+      await act(SUBMITTED, { action: "resume" });
+    }
+    await testDb.db.orderEvent.updateMany({ data: { atUtc: new Date(0) } });
+    const events: { sequence: number }[] = await readHistory(SUBMITTED);
+    expect(events.map((event) => event.sequence)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  });
+
+  test("400 for a malformed ID and 404 for one that does not exist", async () => {
+    expect((await getHistory(RECEIVED)).status).toBe(400);
+    expect((await getHistory(crypto.randomUUID())).status).toBe(404);
+  });
+
+  test("shows the time of a change in UTC", () => {
+    expect(formatDateTime("2026-12-30T23:05:59.999Z")).toBe("30 Dec 2026, 23:05 UTC");
   });
 });

@@ -18,7 +18,7 @@ export function Guide() {
         <h3>Narrow by stage</h3>
         <p>Choose a stage to update the counts for every flag. Clear filters restores the full list.</p>
         <h3>See an order</h3>
-        <p>Select a reference to open the full details. The button beside it copies the reference.</p>
+        <p>Select a reference to open its details and history. The button beside it copies the reference.</p>
         <h3>Change a stage</h3>
         <p>Open a stage and choose the next step. Enter your name to confirm, and a reason if you’re putting the order on hold. Confirmed changes are saved straight away.</p>
         <form method="dialog"><button className="button-primary">Got it</button></form>
