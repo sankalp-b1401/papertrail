@@ -1,2 +1,30 @@
-# papertrail
-Globeia Internship Assignment Submission by SANKALP BANSAL
+# Papertrail
+
+- Submitted by: `SANKALP BANSAL`
+- Video Link:
+- Live Project Link:
+
+## 1. How do I run the app?
+
+## 2. Features
+
+## 3. My Choices
+
+## 4. Tech Stack
+
+## 5. Part 2 Explanation
+
+## 6. New Tools
+### 6.1 What was new to me?
+### 6.2 How did I learn it?
+### 6.3 One thing that confused me
+
+## 7. AI Usage
+### 7.1 What did it do?
+### 7.2 What did I check?
+### 7.3 One thing it got wrong/I changed
+
+## 8. Future Prospects
+### 8.1 What is unfinished?
+### 8.2 What would I do next?
+### 8.3 Roughly how long did I spend?
