@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { changeOrder } from "../lib/change-order";
 import { parseSeedRows, seedOrders } from "../lib/seed";
-import { createTestDb } from "./test-db";
+import { createTestDb, UUID_V4 } from "./test-db";
 
 const source: Record<string, unknown>[] = JSON.parse(
   readFileSync(new URL("../orders.json", import.meta.url), "utf8"),
@@ -57,6 +58,7 @@ describe("writing to the database", () => {
     expect(await seedOrders(db, rows)).toEqual({ added: 0, skipped: 12 });
     expect(await db.order.count()).toBe(12);
     expect(await db.orderEvent.count()).toBe(0);
+    expect(await db.order.count({ where: { lastEventSequence: 0 } })).toBe(12);
 
     // Same customer and service, but two separate orders.
     const pair = { reference: { in: ["PT-1007", "PT-1008"] } };
@@ -68,19 +70,60 @@ describe("writing to the database", () => {
     ).not.toBeNull();
   });
 
-  test("restores a missing order without overwriting an edited one", async () => {
+  test("restores a missing order without touching an edited one", async () => {
     const { db } = testDb;
     const rows = parseSeedRows(source);
     await seedOrders(db, rows);
-    await db.order.update({
+    const { id } = await db.order.findUniqueOrThrow({
       where: { reference: "PT-1001" },
-      data: { stage: "ISSUED", version: 1 },
+    });
+    const { order, event } = await changeOrder(db, {
+      orderId: id,
+      expectedVersion: 0,
+      next: {
+        stage: "ISSUED",
+        stageSince: "2027-01-11",
+        heldFrom: null,
+        holdReason: null,
+      },
+      event: {
+        action: "advance",
+        fromStage: "SUBMITTED",
+        actor: "Asha",
+        atUtc: new Date("2027-01-11T09:00:00Z"),
+        reason: null,
+      },
     });
     await db.order.delete({ where: { reference: "PT-1002" } });
 
     expect(await seedOrders(db, rows)).toEqual({ added: 1, skipped: 11 });
     expect(
-      await db.order.findUnique({ where: { reference: "PT-1001" } }),
-    ).toMatchObject({ stage: "ISSUED", version: 1 });
+      await db.order.findUnique({
+        where: { reference: "PT-1001" },
+        include: { events: true },
+      }),
+    ).toEqual({ ...order, events: [event] });
+  });
+
+  test("each order gets one UUIDv4 that repeat seeding never changes", async () => {
+    const { db } = testDb;
+    const readIds = async () => {
+      const orders = await db.order.findMany({
+        select: { reference: true, id: true },
+      });
+      return new Map(orders.map(({ reference, id }) => [reference, id]));
+    };
+    await seedOrders(db, parseSeedRows(source));
+    const ids = await readIds();
+    expect(new Set(ids.values()).size).toBe(12);
+    for (const id of ids.values()) expect(id).toMatch(UUID_V4);
+
+    // An untidy spelling of the same reference is still the same order.
+    const untidy = withChange("PT-1001", { reference: " pt-1001 " });
+    expect(await seedOrders(db, parseSeedRows(untidy))).toEqual({
+      added: 0,
+      skipped: 12,
+    });
+    expect(await readIds()).toEqual(ids);
   });
 });

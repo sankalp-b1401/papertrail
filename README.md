@@ -6,11 +6,13 @@
 
 ## 1. How do I run the app?
 
+**Troubleshooting.** If setup or the tests stop with a blank "Schema engine error", check whether your shell sets `RUST_LOG=warn`. Prisma can then fail to create a new SQLite file. Clear it for that shell (`Remove-Item Env:RUST_LOG` in PowerShell, `unset RUST_LOG` in Bash) and run the command again.
+
 ## 2. Features
 
 ## 3. My Choices
 
-**Order identity (planned).** Customers use their order reference and email. Each order and history event will have its own internal UUIDv4. Events will link to the order ID so a reference correction can preserve the history. The importer will continue to identify existing orders by their unique reference.
+**Order identity.** Customers use their order reference and email. Each order has a UUIDv4 that links it to its history. Keep sample references fixed because the seed restores missing references. History events are numbered separately for each order, starting at 1. A lastEventSequence counter on the order tracks the numbering. It is separate from the version, which only detects two people changing the same order at once. A change and its event are saved together, so a failed change never uses up a number.
 
 ## 4. Tech Stack
 

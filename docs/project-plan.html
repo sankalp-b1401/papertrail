@@ -328,20 +328,27 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="edge">1 has 0..*</div>
 <div class="node">
 <b>OrderEvent</b>
-<span>id · orderId · atUtc</span>
+<span>orderId · sequence · atUtc</span>
 <code>describeChange()</code>
 </div>
 </div>
 </figure>
 <h3>Data model</h3>
-<p>Each order has an internal UUIDv4 and a unique public reference such as PT-1001. Both live on the same row. Each event has its own UUIDv4 and points to Order.id through orderId. The relationship survives a reference correction. ListRow and PublicStatus are derived views. No separate customer account or service table.</p>
+<p>Each order has an internal UUIDv4 and a unique public reference such as PT-1001. Both live on the same row. Each event is identified by (orderId, sequence). Each order starts with lastEventSequence = 0 and its first event gets sequence 1. The relationship survives a reference correction. ListRow and PublicStatus are derived views. No separate customer account or service table.</p>
 <figure>
-<figcaption>Order identity · planned migration</figcaption>
+<figcaption>Order identity and event history</figcaption>
 <div class="flow lane"><div class="node">Customer</div><div class="node">PT-1001 + email</div><div class="node">Match one order</div><div class="node">Reference + message</div></div>
 <div class="flow lane"><div class="node">Operations</div><div class="node">Select PT-1001</div><div class="node">Use Order.id</div><div class="node">Events by orderId</div></div>
 </figure>
 <p>Staff routes use the order UUID. Reject malformed UUIDs with 400 and unknown valid IDs with 404. Use 409 for a stale version. Staff see references on screen. The customer lookup accepts only reference and email and returns only reference and message. UUIDs provide identity, not authorization.</p>
-<div class="note"><b>Foundation update</b><p>01A · UUIDv4 migration — pending implementation before 02. Preserve existing rows and event ownership. Test fresh setup and an upgrade with populated history. Seed twice and verify stable IDs.</p></div>
+<div class="note"><b>Foundation update</b><p>01 and 01A passed review. Fresh setup, repeat seeding and an upgrade with existing history passed. Keep sample references fixed. Changing one causes the next seed to recreate the original reference.</p></div>
+<figure>
+<figcaption>01B · Per-order numbering · planned</figcaption>
+<p>Each order has its own lastEventSequence counter. Version detects stale writes and can change independently. Only a committed event consumes a number.</p>
+<div class="flow lane"><div class="node">PT-1001</div><div class="node">Start at 0</div><div class="node">Advance · #1</div><div class="node">Hold · #2</div></div>
+<div class="flow lane"><div class="node">PT-1002</div><div class="node">Start at 0</div><div class="node">Hold · #1</div><div class="node">Resume · #2</div></div>
+<p>Existing events receive numbers from oldest to newest within each order. The previous event UUID breaks timestamp ties consistently, though the original order of tied events is unknown.</p>
+</figure>
 <h3>Relational schema</h3>
 <p>PK means primary key, FK means foreign key and ? marks an optional field.</p>
 <div class="box">
@@ -366,13 +373,13 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </tr>
 <tr>
 <td data-label="Model">Order · state</td>
-<td data-label="Fields and types">stage TEXT, stageSince TEXT, heldFrom TEXT?, holdReason TEXT?, version INT default 0</td>
+<td data-label="Fields and types">stage TEXT, stageSince TEXT, heldFrom TEXT?, holdReason TEXT?, version INT default 0, lastEventSequence INT default 0</td>
 <td data-label="Contract">Validate stage and service against closed sets. Only held rows carry hold metadata.</td>
 </tr>
 <tr>
 <td data-label="Model">OrderEvent · identity</td>
-<td data-label="Fields and types">id TEXT PK (UUIDv4), orderId TEXT FK → Order.id</td>
-<td data-label="Contract">One order has zero or more events. Restrict deletion. Index (orderId, atUtc, id).</td>
+<td data-label="Fields and types">orderId TEXT FK → Order.id, sequence INT, PK (orderId, sequence)</td>
+<td data-label="Contract">One order has zero or more events. Restrict deletion. Sequence starts at 1 independently per order.</td>
 </tr>
 <tr>
 <td data-label="Model">OrderEvent · change</td>
@@ -763,7 +770,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="flow ">
 <div class="node">Validate actor and input</div>
 <div class="node">Check UUID, stage and version</div>
-<div class="node">Save order and event</div>
+<div class="node">Increment counters and append event</div>
 <div class="node">Commit or roll back both</div>
 </div>
 </figure>
@@ -799,7 +806,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 </figure>
 <h3>Data model</h3>
-<p>Use the order UUID from the path. Action carries advance, hold or resume, actor, expectedVersion and an optional reason. Reject blank names and unexpected destination fields. Increment version and set stageSince to the business date on every success.</p>
+<p>Use the order UUID from the path. Action carries advance, hold or resume, actor, expectedVersion and an optional reason. Reject blank names and unexpected destination fields. Match the UUID and expected version. Set stageSince to the business date and increment version and lastEventSequence in the same update. Insert the event with the returned lastEventSequence in that transaction. Roll back both increments and the stage change on failure.</p>
 <div class="box">
 <table>
 <thead>
@@ -878,7 +885,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="node">Capture before and after</div>
 <div class="node">Append within change</div>
 <div class="node">Read by orderId</div>
-<div class="node">Newest atUtc first</div>
+<div class="node">Highest sequence first</div>
 </div>
 </figure>
 <figure>
@@ -895,13 +902,13 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="flow classes">
 <div class="node">
 <b>Order</b>
-<span>id · reference · version</span>
+<span>id · version · lastEventSequence</span>
 <code>apply(action)</code>
 </div>
 <div class="edge">1 has 0..*</div>
 <div class="node">
 <b>OrderEvent</b>
-<span>id · orderId · actor</span>
+<span>orderId · sequence · actor</span>
 <code>describeChange()</code>
 </div>
 <div class="edge">0..* read by</div>
@@ -913,7 +920,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 </figure>
 <h3>Data model</h3>
-<p>OrderEvent includes id, orderId, action, fromStage, toStage, actor, atUtc and optional reason. Sort by atUtc DESC, then id DESC for deterministic ties. UUIDv4 order alone has no chronological meaning. A seeded order starts with an empty timeline.</p>
+<p>OrderEvent includes orderId, sequence, action, fromStage, toStage, actor, atUtc and optional reason. Filter by orderId and sort by sequence DESC. Display atUtc for audit purposes. A seeded order starts with an empty timeline.</p>
 <div class="note">
 <b>Acceptance check</b>
 <p>Hold, resume and advance one order. Expect three events with the correct actors and original hold reason. Simulate a failed event insert and verify the order update rolls back.</p>
@@ -1142,7 +1149,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <td data-label="Time (IST)">09:15–10:10</td>
 <td data-label="Budget">55 min</td>
 <td data-label="Milestone">03 + 04 · Changes and history</td>
-<td data-label="Exit check">Ship together. Verify rejection, restoration and atomic writes.</td>
+<td data-label="Exit check">Complete 01B first. Verify per-order numbering, rejection, restoration and atomic writes.</td>
 </tr>
 <tr>
 <td data-label="Time (IST)">10:10–10:45</td>
