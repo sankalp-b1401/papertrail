@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// Current state of one order. Calendar dates are "YYYY-MM-DD" strings so that
+/// no time zone can shift them. Allowed stages and services are checked in code.
+model Order {
+  reference    String       @id
+  customerName String
+  email        String
+  service      String
+  receivedOn   String
+  neededBy     String?
+  stage        String
+  stageSince   String
+  heldFrom     String?
+  holdReason   String?
+  version      Int          @default(0)
+  events       OrderEvent[]
+}
+
+/// One row per successful change. Never edited or deleted.
+model OrderEvent {
+  id             Int      @id @default(autoincrement())
+  orderReference String
+  action         String
+  fromStage      String
+  toStage        String
+  actor          String
+  atUtc          DateTime
+  reason         String?
+  order          Order    @relation(fields: [orderReference], references: [reference], onDelete: Restrict)
+
+  @@index([orderReference, id])
+}

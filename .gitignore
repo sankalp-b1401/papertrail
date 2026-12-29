@@ -1,2 +1,12 @@
 .ai
 .brief
+
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Generated Prisma client and local databases
+lib/generated/
+*.db
+*.db-journal
