@@ -158,8 +158,10 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 .sample img{display:block;max-width:100%;margin-bottom:24px}
 .ui-title{font-size:32px;line-height:40px}
 .sample em{display:block}
+.sample-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px;color:var(--petrol)}
+.sample-filters span{background:white;padding:10px 16px;border:1px solid var(--outline);border-radius:8px}
 .sheet{margin-top:16px;background:white;border:1px solid #d8e1dd;border-radius:12px;overflow:hidden}
-.rec{display:grid;grid-template-columns:1fr 1.6fr 1.5fr 1fr 1fr .55fr;gap:8px;padding:12px 16px;min-height:56px;align-items:center;border-top:1px solid #d8e1dd;font-weight:400}
+.rec{display:grid;grid-template-columns:1.1fr 1.4fr 1.65fr 1.1fr 1fr;gap:8px;padding:12px 16px;min-height:56px;align-items:center;border-top:1px solid #d8e1dd;font-weight:400}
 .rec:first-child{font-weight:600;background:#dbf6e8;border:0}
 .rec span:first-child,.rec span:nth-child(4),.rec u{font-weight:600;color:#004943}
 .lookup{max-width:480px;background:white;margin:auto;border-radius:12px;padding:24px}
@@ -193,7 +195,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <small>Core application</small>
 <a href="#m1">01 · Import</a>
 <a href="#m2">02 · Operations list</a>
-<a href="#m3">03 · Stage changes</a>
+<a href="#m3">03 · Order details and actions</a>
 <a href="#m4">04 · History</a>
 <a href="#m5">05 · Customer status</a>
 <a href="#m6">06 · Automated tests</a>
@@ -334,7 +336,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 </figure>
 <h3>Data model</h3>
-<p>Each order has an internal UUIDv4 and a unique public reference such as PT-1001. Both live on the same row. Each event is identified by (orderId, sequence). Each order starts with lastEventSequence = 0 and its first event gets sequence 1. The relationship survives a reference correction. ListRow and PublicStatus are derived views. No separate customer account or service table.</p>
+<p>Each order has an internal UUIDv4 and a unique public reference such as PT-1001. Both live on the same row. Each event is identified by (orderId, sequence). Each order starts with lastEventSequence = 0 and its first event gets sequence 1. The relationship survives a reference correction. OrderListItem and PublicStatus are derived views. No separate customer account or service table.</p>
 <figure>
 <figcaption>Order identity and event history</figcaption>
 <div class="flow lane"><div class="node">Customer</div><div class="node">PT-1001 + email</div><div class="node">Match one order</div><div class="node">Reference + message</div></div>
@@ -343,7 +345,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <p>Staff routes use the order UUID. Reject malformed UUIDs with 400 and unknown valid IDs with 404. Use 409 for a stale version. Staff see references on screen. The customer lookup accepts only reference and email and returns only reference and message. UUIDs provide identity, not authorization.</p>
 <div class="note"><b>Foundation update</b><p>01 and 01A passed review. Fresh setup, repeat seeding and an upgrade with existing history passed. Keep sample references fixed. Changing one causes the next seed to recreate the original reference.</p></div>
 <figure>
-<figcaption>01B · Per-order numbering · planned</figcaption>
+<figcaption>01B · Per-order numbering · reviewed</figcaption>
 <p>Each order has its own lastEventSequence counter. Version detects stale writes and can change independently. Only a committed event consumes a number.</p>
 <div class="flow lane"><div class="node">PT-1001</div><div class="node">Start at 0</div><div class="node">Advance · #1</div><div class="node">Hold · #2</div></div>
 <div class="flow lane"><div class="node">PT-1002</div><div class="node">Start at 0</div><div class="node">Hold · #1</div><div class="node">Resume · #2</div></div>
@@ -479,18 +481,20 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <h3>Layout & interaction</h3>
 <p>Use a 4 px base with 8 px between labels and fields, 16 px between controls, 24 px panel padding and 32 px between sections. Give controls 8 px corners and panels 12 px corners. Use white panels on ivory with subtle separators. Below 768 px use 16 px outer gutters and panel padding, stack controls and make primary actions full width.</p><p>Use 44 px minimum control height. Give keyboard focus a 3 px petrol outline with 3 px white separation. During a request, disable repeat submission and show Checking… or Saving… in text. Announce results in a polite live region and associate errors with inputs. Verify keyboard order, 200% zoom and a 320 px viewport.</p>
 <h3>Operations · /ops</h3>
-<p>Use a centered 1200 px maximum width. Show the business date, stage and deadline filters, reset and result count above a semantic table. Use 56 px minimum rows. Below 768 px switch to labeled order cards. Keep reference, service, stage, due date, flag and an explicit View action visible. If no rows match, offer Clear filters.</p>
+<p>Use a centered 1200 px maximum width with 56 px minimum rows. At /ops, show the business date, matching count, labeled Stage and Flag filters with All defaults, and Clear filters. Use five columns in order — Order reference, Service, Stage, Due date and Flag. Format dates like 07 Jan 2027 and use written status badges. Switch to labeled cards below 768 px. Include loading, error with Retry, and empty results with Clear filters. Support keyboard operation and visible focus.</p>
 <div class="sample"><img src="../public/brand/papertrail-horizontal.png" width="176" alt="PaperTrail">
-<div class="ui-title">Orders</div><em>11 January 2027 · Sample rows</em>
+<div class="ui-title">Orders</div><em>11 January 2027 · 12 orders · Sample rows</em>
+<div class="sample-filters"><span>All stages ▾</span><span>All flags ▾</span><u>Clear filters</u></div>
 <div class="sheet">
-<div class="rec"><span data-field="Reference">Reference</span><span data-field="Service">Service</span><span data-field="Stage">Stage</span><span data-field="Due date">Due date</span><span data-field="Deadline">Deadline</span><span data-field="Action">Action</span></div>
-<div class="rec"><span data-field="Reference">PT-1009</span><span data-field="Service">Police certificate</span><span data-field="Stage">On hold</span><span data-field="Due date">6 Jan</span><span data-field="Deadline"><span class="pill" style="color:#922E28;background:#FCE6E2">Late</span></span><span data-field="Action"><u>View</u></span></div>
-<div class="rec"><span data-field="Reference">PT-1002</span><span data-field="Service">Apostille</span><span data-field="Stage">Documents checked</span><span data-field="Due date">11 Jan</span><span data-field="Deadline"><span class="pill" style="color:#714500;background:#FFECC2">At risk</span></span><span data-field="Action"><u>View</u></span></div>
-<div class="rec"><span data-field="Reference">PT-1006</span><span data-field="Service">Police certificate</span><span data-field="Stage">Submitted</span><span data-field="Due date">15 Jan</span><span data-field="Deadline"><span class="pill" style="color:#004943;background:#DBF6E8">On track</span></span><span data-field="Action"><u>View</u></span></div>
+<div class="rec"><span data-field="Reference">Order reference</span><span data-field="Service">Service</span><span data-field="Stage">Stage</span><span data-field="Due date">Due date</span><span data-field="Flag">Flag</span></div>
+<div class="rec"><span data-field="Reference">PT-1009 ⧉</span><span data-field="Service">Police certificate</span><span data-field="Stage">On hold ▾<em>Preview · unsaved<br>Documents checked</em></span><span data-field="Due date">06 Jan 2027</span><span data-field="Flag"><span class="pill" style="color:#922E28;background:#FCE6E2">Late</span></span></div>
+<div class="rec"><span data-field="Reference">PT-1002 ⧉</span><span data-field="Service">Apostille</span><span data-field="Stage">Documents checked ▾</span><span data-field="Due date">11 Jan 2027</span><span data-field="Flag"><span class="pill" style="color:#714500;background:#FFECC2">At risk</span></span></div>
+<div class="rec"><span data-field="Reference">PT-1006 ⧉</span><span data-field="Service">Police certificate</span><span data-field="Stage">Submitted ▾</span><span data-field="Due date">15 Jan 2027</span><span data-field="Flag"><span class="pill" style="color:#004943;background:#DBF6E8">On track</span></span></div>
 </div>
 </div>
-<p>Open details inline after the selected order. Show a typed staff name, valid actions, a required reason when placing a hold and newest-first history. Use petrol for the next step and an outlined button for Hold. For a held order offer Resume. Delivered is read-only. Keep errors beside the relevant field. On a conflict, reload the order and explain the change.</p>
-<h3>Customer · /status</h3>
+<p>Place a separate copy icon button beside each reference. Give it an accessible name such as “Copy PT-1001”. Copy only the reference and briefly show a checkmark with announced confirmation. Offer manual copying if clipboard access fails. Keep the reference plain text until the detail page exists in 03.</p>
+<p>Open a keyboard-accessible menu from the stage cell. Show only valid choices from the saved stage. Keep that stage visible and display the proposed destination as “Preview · unsaved” with a discard action. Resume previews heldFrom. Never chain previews. Keep filters, counts and badges based on saved data. Clear previews on refresh or filter changes. No mutation requests, persistence, staff prompts or events in 02.</p>
+<h3>Customer<h3>Customer · /status</h3>
 <p>Center a single column up to 480 px wide. Use visible labels for reference and email, then Check status. Show the matching reference and plain-language message in place. Clear stale results on edit. Give the same retry message for either mismatch. Keep staff controls, reasons and deadline flags off this page.</p>
 <div class="sample"><div class="lookup">
 <img src="../public/brand/papertrail-wordmark.png" width="132" alt="PaperTrail">
@@ -581,7 +585,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <small>02 · Operations list</small>
 <h2>Find orders by stage and deadline</h2>
 <p>Show reference, service, stage, due date and a text flag on every row. Combine a stage filter and a deadline filter with AND. Include On hold and a clear-filters action.</p>
-<p class="tools">React · GET /api/orders · TypeScript date helpers</p>
+<p class="tools">React · GET /api/orders · TypeScript calendar · Prisma · SQLite · Vitest</p>
 <figure>
 <figcaption>Workflows</figcaption>
 <div class="flow lane">
@@ -593,17 +597,17 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="flow lane">
 <div class="node">Operations</div>
 <div class="node">Choose stage</div>
-<div class="node">Choose Late or At risk</div>
-<div class="node">Open matching row</div>
+<div class="node">Choose flag</div>
+<div class="node">Copy or preview</div>
 </div>
 </figure>
 <figure>
 <figcaption>Interaction</figcaption>
 <div class="flow ">
-<div class="node">Staff filter via API</div>
-<div class="node">List selection changes</div>
+<div class="node">Select a valid action</div>
+<div class="node">Show unsaved preview</div>
 <div class="node">Stored order unchanged</div>
-<div class="node">Lookup unaffected</div>
+<div class="node">Discard or refresh</div>
 </div>
 </figure>
 <figure>
@@ -640,15 +644,29 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 <div class="edge">derives</div>
 <div class="node">
-<b>ListRow</b>
-<span>id · reference · dueOn · flag</span>
+<b>OrderListItem</b>
+<span>id · reference · dueDate · flag</span>
 <code>label()</code>
 </div>
 </div>
 </figure>
 <h3>Data model</h3>
-<p>Staff ListRow includes id, version, reference, service, stage, dueOn and flag. Show the reference and use id for requests. Flags are Late, At risk, On track or Delivered. Derive them at read time. No cached deadlines. Show an empty state with a reset control.</p>
-<h3>Expected results · 11 January 2027</h3>
+<p>OrderListItem contains only id, version, reference, service, stage, heldFrom, dueDate and flag. Display the reference. Keep UUID, version and heldFrom as internal staff data. Build this read model in TypeScript from a Prisma projection of Order. No SQL view, migration, event query or stored deadline is needed.</p>
+<p>GET /api/orders accepts optional stage and flag filters. Omit an All filter. Validate against the six stored stages and LATE, AT_RISK, ON_TRACK, DELIVERED. Return 400 for an unknown value. Return { today, orders } with ISO calendar dates, sorted by reference ascending. Combine filters with AND using saved values. Derive the result count from the returned rows.</p>
+<h3>Deadline rules</h3><p>Use one server business date, default 2027-01-11. Compute dueDate from receivedOn and the service target alone. Count the next weekday as day 1, skip weekends and count public holidays that fall on weekdays. Use UTC date arithmetic. Police certificate takes 10 working days, Apostille 7 and Fingerprinting 3. Holds do not pause the clock. Keep neededBy as optional customer context even when earlier than dueDate. Preserve the existing rejection of malformed dates during import.</p>
+<p>Classify Delivered first. For open orders, a date before today is Late. Today through the next two working days inclusive is At risk. Later dates are On track. For example, PT-1009 is Late on 11 January because it was due on 6 January despite a customer request for 20 January.</p>
+<h3>Copy and preview</h3><p>Place a separate copy icon button beside each reference. Give it an accessible name such as “Copy PT-1001”. Copy only the reference and briefly show a checkmark with announced confirmation. Offer manual copying if clipboard access fails. Keep the reference plain text until the detail page exists in 03.</p>
+<p>Open a keyboard-accessible menu from the stage cell. Show only valid choices from the saved stage. Keep that stage visible and display the proposed destination as “Preview · unsaved” with a discard action. Resume previews heldFrom. Never chain previews. Keep filters, counts and badges based on saved data. Clear previews on refresh or filter changes. No mutation requests, persistence, staff prompts or events in 02.</p>
+<div class="box"><table><thead><tr><th scope="col">Saved stage</th><th scope="col">Allowed preview</th></tr></thead><tbody>
+<tr><td data-label="Saved stage">Received</td><td data-label="Allowed preview">Documents checked or Put on hold</td></tr>
+<tr><td data-label="Saved stage">Documents checked</td><td data-label="Allowed preview">Submitted or Put on hold</td></tr>
+<tr><td data-label="Saved stage">Submitted</td><td data-label="Allowed preview">Issued or Put on hold</td></tr>
+<tr><td data-label="Saved stage">Issued</td><td data-label="Allowed preview">Delivered or Put on hold</td></tr>
+<tr><td data-label="Saved stage">On hold</td><td data-label="Allowed preview">Resume to the saved heldFrom stage</td></tr>
+<tr><td data-label="Saved stage">Delivered</td><td data-label="Allowed preview">Read-only, no menu</td></tr>
+</tbody></table></div>
+<div class="note"><b>Scope for 02</b><p>No detail links, saved actions or timeline yet. See the <a href="#ui">operations mockup</a>. Search, pagination and sort controls are deferred.</p></div>
+<h3>Expected results<h3>Expected results · 11 January 2027</h3>
 <div class="stats">
 <b>4 Late</b>
 <b>4 At risk</b>
@@ -737,9 +755,25 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 </section>
 <section id="m3">
-<small>03 · Stage changes</small>
-<h2>Advance, hold or resume</h2>
-<p>The client sends an action and expected revision. The server loads the current state, validates the request and chooses the destination. Only show valid actions in the UI.</p>
+<small>03 · Order details and actions</small>
+<h2>Order details and stage changes</h2><p>Link each reference to /ops/orders/[id]. Keep the copy button independent. Show customer name and email, reference, service, stage, stage since, received date, service due date, customer neededBy, flag and applicable hold information. Distinguish a missing customer date from a missing hold reason. Include a way back to the list.</p>
+<p>From the list or detail page, choosing a valid move opens the same confirmation dialog. Show the reference, service and saved stage → destination. Require “Your name” for every action. Show and require “Reason for hold” only for a new hold. Resume shows the exact saved return stage. Delivered has no action menu.</p>
+<p>Keep the saved stage visible until success. Cancel, Escape and Close dismiss an idle dialog without a request. Focus the name field on open, keep keyboard focus inside and return it to the trigger on close. Show inline errors, prevent repeat submissions while saving and announce the result. Preserve both filters, refresh saved data and counts and move focus to the results summary if the row disappears. On conflict, reload the latest state and require a fresh choice.</p>
+<p>POST /api/orders/[id]/actions accepts action (advance, hold or resume), actor, expectedVersion and a reason only for hold. Trim text and reject empty required fields. Accept only a nonnegative safe integer version. Reject unexpected fields, including any destination, timestamp or sequence. The server reads the order by UUID, compares versions and derives the destination from its saved state.</p>
+<figure>
+<figcaption>Confirmation dialog · Example of a new hold</figcaption>
+<div class="sample">
+<div class="lookup">
+<b>Put order on hold</b>
+<p>PT-1001 · Police certificate</p>
+<div class="result">Submitted → On hold</div>
+<div style="margin-top:16px">Your name (required)<span class="field">Alex Lee</span>
+Reason for hold (required)<span class="field">Waiting for a passport copy</span></div>
+<div style="display:flex;align-items:center;justify-content:flex-end;gap:16px;flex-wrap:wrap"><span>Cancel</span><span class="cta" style="margin:0">Put on hold</span></div>
+</div>
+</div>
+</figure>
+<p>Use the business date for stageSince and the server’s UTC timestamp for the event. Preserve the original hold event after resume. PT-1009 can resume to Documents checked despite its missing reason. The timeline belongs to <a href="#m4">milestone 04</a>.</p>
 <p class="tools">React forms · POST /api/orders/[id]/actions · SQLite · Prisma transaction</p>
 <figure>
 <figcaption>Workflows</figcaption>
@@ -751,18 +785,18 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 <div class="flow lane">
 <div class="node">Operations</div>
-<div class="node">Select order</div>
-<div class="node">Enter name and action</div>
-<div class="node">Supply reason for hold</div>
+<div class="node">Choose a stage action</div>
+<div class="node">Enter name in the dialog</div>
+<div class="node">Add reason for hold and confirm</div>
 </div>
 </figure>
 <figure>
 <figcaption>Interaction</figcaption>
 <div class="flow ">
-<div class="node">Staff submits action</div>
-<div class="node">Server accepts or rejects</div>
-<div class="node">Refresh list and history</div>
-<div class="node">Next lookup reads saved stage</div>
+<div class="node">Submit action and version</div>
+<div class="node">Validate against saved state</div>
+<div class="node">Save once or reject</div>
+<div class="node">Refresh and announce result</div>
 </div>
 </figure>
 <figure>
@@ -777,7 +811,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <figure>
 <figcaption>System architecture</figcaption>
 <div class="flow arch">
-<div class="node">Action form</div>
+<div class="node">Shared confirmation dialog</div>
 <div class="node">Action handler</div>
 <div class="node">Transition service</div>
 <div class="node">Transactional store</div>
@@ -788,7 +822,7 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="flow classes">
 <div class="node">
 <b>Action</b>
-<span>kind · actor · version</span>
+<span>action · actor · expectedVersion · reason?</span>
 <code>validate()</code>
 </div>
 <div class="edge">input to</div>
@@ -847,12 +881,13 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 </div>
 <div class="note">
 <b>Acceptance check</b>
-<p>Try skips, reverse moves, blank holds, repeated holds, advancing while held, resuming an active order and any action on Delivered through the API. Reject stale versions. Failures leave both tables intact.</p>
+<p>Test the API directly. Reject skips, reversals, blank names or hold reasons, repeated holds, advancing while held, invalid resumes and all moves on Delivered. Two requests for one version must produce one change and one event. A failed insert must leave both tables unchanged.</p>
 </div>
 </section>
 <section id="m4">
 <small>04 · History</small>
-<h2>Explain every change</h2>
+<h2>Explain every change</h2><p>04 · Add the history endpoint and newest-first timeline to the detail page. Show the actor, timestamp, transition and hold reason where applicable. Include an empty timeline for seeded orders. Read events created in 03 without inserting them again.</p>
+
 <p>Display the previous and new stage, action, typed name and time in the operations detail view. Keep the reason on hold events so resuming does not erase the explanation.</p>
 <p class="tools">React detail panel · GET /api/orders/[id]/history · SQLite · Prisma</p>
 <figure>
@@ -1136,20 +1171,26 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <tr>
 <td data-label="Time (IST)">08:00–08:35</td>
 <td data-label="Budget">35 min</td>
-<td data-label="Milestone">01 + 01A · Foundation, import and IDs</td>
-<td data-label="Exit check">Include 01A. Verify the UUIDv4 upgrade and 12 stable IDs after two seeds. Record Prisma learning.</td>
+<td data-label="Milestone">01–01B · Foundation, import and IDs</td>
+<td data-label="Exit check">Check UUIDs, repeat seeding and independent event numbering.</td>
 </tr>
 <tr>
 <td data-label="Time (IST)">08:35–09:15</td>
 <td data-label="Budget">40 min</td>
-<td data-label="Milestone">02 · Dates and list</td>
-<td data-label="Exit check">Compare all flags, test boundaries and combine filters.</td>
+<td data-label="Milestone">02 · Operations list</td>
+<td data-label="Exit check">Verify dates, filters, copy and unsaved previews without writes.</td>
 </tr>
 <tr>
-<td data-label="Time (IST)">09:15–10:10</td>
-<td data-label="Budget">55 min</td>
-<td data-label="Milestone">03 + 04 · Changes and history</td>
-<td data-label="Exit check">Complete 01B first. Verify per-order numbering, rejection, restoration and atomic writes.</td>
+<td data-label="Time (IST)">09:15–09:50</td>
+<td data-label="Budget">35 min</td>
+<td data-label="Milestone">03 · Details and stage changes</td>
+<td data-label="Exit check">Confirm a move from either screen. Verify one event and reject an invalid direct request.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">09:50–10:10</td>
+<td data-label="Budget">20 min</td>
+<td data-label="Milestone">04 · Order history</td>
+<td data-label="Exit check">Read saved events in descending sequence and show the timeline.</td>
 </tr>
 <tr>
 <td data-label="Time (IST)">10:10–10:45</td>
@@ -1183,14 +1224,16 @@ label:has(:checked){color:var(--muted);text-decoration:line-through}
 <div class="note checklist">
 <output aria-live="polite">
 </output>
-<progress aria-label="Owner milestones" max="7" value="0">
+<progress aria-label="Owner milestones" max="8" value="0">
 </progress>
 <label>
-<input type="checkbox" value="0"> 01 + 01A · Foundation, import and IDs</label>
+<input type="checkbox" value="0"> 01–01B · Foundation, import and IDs</label>
 <label>
-<input type="checkbox" value="1"> 02 · Dates and list</label>
+<input type="checkbox" value="1"> 02 · Operations list</label>
 <label>
-<input type="checkbox" value="2"> 03 + 04 · Changes and history</label>
+<input type="checkbox" value="m3"> 03 · Details and stage changes</label>
+<label>
+<input type="checkbox" value="m4"> 04 · Order history</label>
 <label>
 <input type="checkbox" value="3"> 05 · Customer lookup</label>
 <label>
@@ -1217,11 +1260,15 @@ function count(){
  const n = boxes.filter(b=>b.checked).length
  document.querySelector('progress').value=n
  document.getElementById('total').textContent=n+' of '+boxes.length+' checked'
- document.querySelector('output').textContent=n+' of 7 milestones checked'
+ document.querySelector('output').textContent=n+' of '+boxes.length+' milestones checked'
 }
 boxes.forEach(b=>{
  const key='papertrail.plan.v1.'+b.value
- try{b.checked=localStorage.getItem(key)==='yes'}catch{}
+ try{
+  const saved=localStorage.getItem(key)
+  const split=b.value==='m3'||b.value==='m4'
+  b.checked=(saved??(split?localStorage.getItem('papertrail.plan.v1.2'):null))==='yes'
+ }catch{}
  b.onchange=()=>{count();try{localStorage.setItem(key,b.checked?'yes':'no')}catch{}}
 })
 count()

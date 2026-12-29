@@ -9,7 +9,12 @@ export const STAGES = [
 
 export const ON_HOLD = "ON_HOLD";
 
+/** Every value the stage column can hold. */
+export const STORED_STAGES = [...STAGES, ON_HOLD] as const;
+export type Stage = (typeof STORED_STAGES)[number];
+
 export const SERVICES = ["POLICE_CERT", "APOSTILLE", "FINGERPRINT"] as const;
+export type Service = (typeof SERVICES)[number];
 
 const UUID_V4 =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;

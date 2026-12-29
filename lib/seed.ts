@@ -1,3 +1,4 @@
+import { isCalendarDate } from "./calendar";
 import type { PrismaClient } from "./generated/prisma/client";
 import {
   normalizeEmail,
@@ -5,6 +6,7 @@ import {
   ON_HOLD,
   SERVICES,
   STAGES,
+  STORED_STAGES,
 } from "./orders";
 
 export type SeedRow = {
@@ -20,16 +22,8 @@ export type SeedRow = {
   holdReason: string | null;
 };
 
-const ALL_STAGES: readonly string[] = [...STAGES, ON_HOLD];
 // An order can be put on hold from any normal stage except Delivered.
 const HOLDABLE_STAGES: readonly string[] = STAGES.slice(0, -1);
-
-function isCalendarDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  // The round trip rejects dates such as 2027-02-30.
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-}
 
 function parseRow(input: unknown, position: number): SeedRow {
   if (typeof input !== "object" || input === null) {
@@ -69,7 +63,7 @@ function parseRow(input: unknown, position: number): SeedRow {
       : fail(field, "must be a real YYYY-MM-DD date");
   }
 
-  const stage = oneOf("stage", ALL_STAGES);
+  const stage = oneOf("stage", STORED_STAGES);
   const held = stage === ON_HOLD;
   if (!held && row.heldFrom !== null) {
     fail("heldFrom", "must be null unless the order is on hold");

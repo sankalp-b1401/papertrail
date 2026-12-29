@@ -1,7 +1,130 @@
+@import "../public/brand/papertrail.css";
+
+:root {
+  --pressed: #00352f;
+  --surface: #ffffff;
+  --ink: #183936;
+  --secondary: #486660;
+  --outline: #67847d;
+  --separator: #d8e1dd;
+  --late: #922e28;
+  --late-fill: #fce6e2;
+  --at-risk: #714500;
+  --at-risk-fill: #ffecc2;
+  --on-track-fill: #dbf6e8;
+  --on-hold: #434765;
+  --on-hold-fill: #ececf6;
+  --shadow: 0 1px 2px rgb(24 57 54 / 8%), 0 4px 16px rgb(24 57 54 / 6%);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  max-width: 60rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  margin: 0;
+  background: var(--papertrail-ivory);
+  color: var(--ink);
+  font: 400 1rem/1.5rem system-ui, "Segoe UI", sans-serif;
+}
+
+h1 {
+  margin: 0;
+  color: var(--papertrail-petrol);
+  font: 800 2rem/2.5rem "Figtree", system-ui, "Segoe UI", sans-serif;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--papertrail-petrol);
+}
+
+img {
+  display: block;
+  height: auto;
+}
+
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--papertrail-petrol);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+
+.page {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button-primary {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--papertrail-petrol);
+  color: var(--papertrail-ivory);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-primary:hover,
+.button-primary:active {
+  background: var(--pressed);
+}
+
+.button-text {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--papertrail-petrol);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.button-text:hover {
+  background: var(--on-track-fill);
+}
+
+@media (max-width: 767px) {
+  h1 {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+
+  .page {
+    padding: 1rem;
+  }
+
+  .button-primary {
+    width: 100%;
+  }
 }
