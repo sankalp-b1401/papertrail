@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaperTrail · Project plan</title>
+<style>*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;color:#192e38;background:#f5f6f2;font:16px/1.55 "Segoe UI",sans-serif;--green:#006b59;--line:#d8e1dd}a{color:var(--green);text-underline-offset:4px}aside{position:fixed;inset:0 auto 0 0;width:248px;background:#102e34;color:#cbe0dc;padding:36px 20px;overflow:auto}aside strong{display:flex;align-items:center;gap:12px;font-size:23px;color:white;margin:0 10px 36px}svg{width:32px}nav a{display:block;color:inherit;text-decoration:none;padding:9px 12px;border-radius:7px;font-size:15px}nav a:hover,nav a.on{background:#265058;color:white}nav small{color:#8cbbb4;display:block;margin:24px 12px 6px}button{background:transparent;color:inherit;border:1px solid #638682;border-radius:7px;padding:9px 14px;cursor:pointer;margin:28px 12px}main{margin-left:248px;padding:42px clamp(20px,5vw,90px) 100px}article{max-width:1060px;margin:auto}header,section{margin-bottom:44px}header{border-bottom:1px solid var(--line);padding-bottom:22px}small,.tag{font:700 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1.3px;color:var(--green)}h1,h2,h3,p{margin:0 0 12px}h1,h2{letter-spacing:-.035em;line-height:1.14}h1{font-size:clamp(36px,5vw,60px);margin-top:9px}h2{font-size:clamp(27px,3vw,38px);margin-top:6px}h3{font-size:19px;margin-top:24px}p{max-width:82ch;color:#42565d}section{border-top:1px solid #becdc7;padding-top:35px}header+section{border:0;padding-top:0}.box,figure,.note{margin:16px 0 22px;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.note{padding:18px 22px;background:#e4f2eb;border:0;color:#164f45}.note p{margin:4px 0;color:inherit}.tools{font:14px/1.7 Consolas,monospace;color:var(--green);overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:13px 16px;overflow-wrap:anywhere}th{background:#e6ece9;font-size:13px}td{border-top:1px solid var(--line)}td:first-child{font-weight:600;color:#153f41;width:19%}figure{padding:20px}figcaption{font-weight:650;margin-bottom:13px}.flow{display:flex;align-items:stretch;gap:24px;margin:9px 0}.node{position:relative;flex:1;min-width:0;text-align:center;align-content:center;padding:12px 8px;background:#eff3f6;border-radius:7px;font-size:14px;overflow-wrap:anywhere}.node+.node:before{content:"→";position:absolute;right:100%;width:24px;top:50%;transform:translateY(-50%);color:#60827e;font-size:18px}.lane .node:first-child{background:#16494d;color:white;font-weight:600}.lane:nth-child(2) .node:first-child{background:#126d60}.arch .node{background:#e4f2eb}.classes{gap:10px;align-items:center}.classes .node{border:1px solid #adc9c1;background:white;padding:0}.node b,.node span,.node code{display:block;padding:9px}.node b{background:#16494d;color:white}.node code{border-top:1px solid var(--line);font-size:13px}.edge{max-width:102px;text-align:center;font-size:12px;color:var(--green);flex:0 1 16%}.edge:after{content:"⟶";display:block;font-size:21px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats b{padding:14px;background:#e5ece9;border-radius:8px}.stats b:first-child{background:#f7e3df;color:#953c2d}.stats b:nth-child(2){background:#f7ebcc;color:#80520a}details summary{cursor:pointer;color:var(--green);font-weight:600}li{margin:10px 0}input{accent-color:var(--green);width:17px;height:17px;vertical-align:middle}label{display:block;padding:8px 0;cursor:pointer}label:has(:checked){text-decoration:line-through}progress{accent-color:var(--green);width:100%}
+@media(max-width:1050px){aside{position:static;width:auto;padding:14px}aside strong{margin:0 8px 10px}nav{display:flex;overflow:auto;white-space:nowrap}nav small,button{display:none}main{margin:0;padding:25px}}
+@media(max-width:740px){main{padding:20px 14px}.flow{flex-direction:column;gap:23px}.node+.node:before{content:"↓";top:-12px;right:calc(50% - 12px)}.classes{gap:3px}.classes .node{width:100%}.edge:after{content:"↓"}.stats{grid-template-columns:1fr 1fr}figure{padding:13px}thead{display:none}tr,td{display:block}tr+tr{border-top:1px solid var(--line)}td,td:first-child{border:0;width:100%;padding:6px 12px}td:before{content:attr(data-label);display:block;font-size:11px;color:var(--green);font-weight:bold;text-transform:uppercase}tr{padding:8px 0}}
+@media print{aside,script,button{display:none}main{margin:0;padding:0}body{background:white;font-size:11pt}section{break-before:page}header+section{break-before:auto}figure,tr,.note,h3{break-inside:avoid}h3{break-after:avoid}*{print-color-adjust:exact}}</style>
+</head>
+<body>
+<aside>
+<strong>
+<svg viewBox="0 0 32 36" aria-hidden="true">
+<path d="M1 7h20l5 6v22H1z" fill="#63cfaf"/>
+<path d="M7 1h17l7 7v21H7z" fill="#fafaf0"/>
+<path d="M12 12h14m-14 5h14m-14 5h8" stroke="#105347" stroke-width="2"/>
+</svg>PaperTrail</strong>
+<nav>
+<a href="#stack">Tech stack</a>
+<a href="#m0">Project overview</a>
+<small>Core application</small>
+<a href="#m1">01 · Import</a>
+<a href="#m2">02 · Operations list</a>
+<a href="#m3">03 · Stage changes</a>
+<a href="#m4">04 · History</a>
+<a href="#m5">05 · Customer status</a>
+<a href="#m6">06 · Automated tests</a>
+<small>Delivery</small>
+<a href="#delivery">Timeline & checklist</a>
+</nav>
+<button onclick="window.print()">Print / Save PDF</button>
+</aside>
+<main>
+<article>
+<header>
+<small>Globeia &nbsp; / &nbsp; Owner’s guide</small>
+<h1>PaperTrail project plan</h1>Planning complete &nbsp; · &nbsp; 5 h 30 min planned &nbsp; · &nbsp; 12 sample orders
+<div class="note"><strong>Submission deadline · <time datetime="2026-12-30T14:00:00+05:30">30 December 2026 at 2:00 PM IST</time></strong></div></header>
+<section id="stack">
+<small>Technology</small>
+<h2>Tech stack</h2>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Layer</th>
+<th scope="col">Decision</th>
+<th scope="col">Why it earns its place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Layer">Pages</td>
+<td data-label="Decision">React + Next.js App Router</td>
+<td data-label="Why it earns its place">Two pages, /ops and /status, in one TypeScript project. Use native forms and plain CSS.</td>
+</tr>
+<tr>
+<td data-label="Layer">Server</td>
+<td data-label="Decision">Node.js + Next.js route handlers</td>
+<td data-label="Why it earns its place">Keep rules in TypeScript functions shared by handlers and tests. One local process.</td>
+</tr>
+<tr>
+<td data-label="Layer">Data</td>
+<td data-label="Decision">SQLite + Prisma</td>
+<td data-label="Why it earns its place">One file, relational constraints and atomic writes. Use Prisma schema, migrations and generated client with a compatible SQLite adapter.</td>
+</tr>
+<tr>
+<td data-label="Layer">Verification</td>
+<td data-label="Decision">Vitest + temporary SQLite</td>
+<td data-label="Why it earns its place">Fast rule checks plus handler tests with real persistence.</td>
+</tr>
+<tr>
+<td data-label="Layer">Collaboration</td>
+<td data-label="Decision">Codex + Claude Code</td>
+<td data-label="Why it earns its place">Codex plans and reviews. Claude implements and tests. The owner verifies decisions, learning and submission.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+<b>New tool · Prisma</b>
+<p>The owner confirmed Prisma is new. Start with its SQLite setup guide, model the order-to-event relation and inspect the generated migration. Trace one transaction through the client. Record what you actually learned and one confusing detail while working.</p>
+</div>
+<p>AWS credits cover cost, but RDS, Lambda and Amplify add deployment and configuration work to a 5½-hour exercise. Hosting is optional. Twelve rows and synchronous changes need neither a Redis cache nor a BullMQ worker. Revisit infrastructure if a hosted service becomes a requirement.</p>
+<h3>Local setup target</h3>
+<p>Target a clean clone with a documented Node version and three commands — npm ci, npm test, npm run dev. Commit the lockfile and migrations. Have scripts generate the Prisma client, prepare separate databases, apply migrations and seed automatically. Keep local database files out of Git. Verify this path before claiming it works.</p>
+</section>
+<section id="m0">
+<small>00 · Order tracking</small>
+<h2>One order, two views</h2>
+<p>PaperTrail replaces a spreadsheet for a fictional document service. Staff need to spot deadlines and record progress. Customers need a clear answer without seeing internal notes. The scope starts with existing orders.</p>
+<p>Operations can change an order and inspect its history. Customers can look up a single status. Both views use the same saved stage.</p>
+<p class="tools">TypeScript · Next.js · React · SQLite</p>
+<p>Read arrows from left to right. Design shows what happens. Architecture shows which components handle a request. Class boxes show a type, its data and its behavior. These can be TypeScript functions. The browser never opens SQLite. Staff reads must reflect committed changes.</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer</div>
+<div class="node">Enter reference and email</div>
+<div class="node">Read public status</div>
+<div class="node">Check again later</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations</div>
+<div class="node">Filter the list</div>
+<div class="node">Inspect and act</div>
+<div class="node">Verify history</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Ops commits a change</div>
+<div class="node">Order and event saved</div>
+<div class="node">Next matching lookup</div>
+<div class="node">Updated public wording</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Two browser views</div>
+<div class="node">List, action and lookup APIs</div>
+<div class="node">Read or change an order</div>
+<div class="node">Return role-specific fields</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">React pages</div>
+<div class="node">Next.js route handlers</div>
+<div class="node">TypeScript services</div>
+<div class="node">Prisma + SQLite</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>OrderService</b>
+<span>uses store</span>
+<code>list() · change()</code>
+</div>
+<div class="edge">reads and writes</div>
+<div class="node">
+<b>Order</b>
+<span>reference · stage</span>
+<code>apply(action)</code>
+</div>
+<div class="edge">1 has 0..*</div>
+<div class="node">
+<b>OrderEvent</b>
+<span>actor · at</span>
+<code>describeChange()</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>Order = current state, keyed by reference. OrderEvent = immutable change, linked by reference. ListRow and PublicStatus are derived views. No separate customer account or service table.</p>
+<h3>Relational schema</h3>
+<p>PK means primary key, FK means foreign key and ? marks an optional field.</p>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th scope="col">Fields and types</th>
+<th scope="col">Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Model">Order · identity</td>
+<td data-label="Fields and types">reference TEXT PK, customerName TEXT, email TEXT</td>
+<td data-label="Contract">Trim and uppercase reference, trim and lowercase email. Email can repeat.</td>
+</tr>
+<tr>
+<td data-label="Model">Order · schedule</td>
+<td data-label="Fields and types">service TEXT, receivedOn TEXT, neededBy TEXT?</td>
+<td data-label="Contract">ISO YYYY-MM-DD calendar dates. neededBy is customer context only.</td>
+</tr>
+<tr>
+<td data-label="Model">Order · state</td>
+<td data-label="Fields and types">stage TEXT, stageSince TEXT, heldFrom TEXT?, holdReason TEXT?, version INT default 0</td>
+<td data-label="Contract">Validate stage and service against closed sets. Only held rows carry hold metadata.</td>
+</tr>
+<tr>
+<td data-label="Model">OrderEvent · identity</td>
+<td data-label="Fields and types">id INTEGER PK autoincrement, orderReference TEXT FK → Order.reference</td>
+<td data-label="Contract">One order has zero or more events. Restrict deletion. Index reference and id.</td>
+</tr>
+<tr>
+<td data-label="Model">OrderEvent · change</td>
+<td data-label="Fields and types">action TEXT, fromStage TEXT, toStage TEXT, actor TEXT, atUtc DateTime, reason TEXT?</td>
+<td data-label="Contract">Append once per successful action. The server supplies the instant. No edit or delete route.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>Business rules</h3>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Decision</th>
+<th scope="col">Behavior to implement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Decision">Business clock</td>
+<td data-label="Behavior to implement">One server setting TODAY defaults to 2027-01-11. Pass it to date rules and stage changes. Use UTC calendar arithmetic to avoid local time shifts. Keep audit instants separate.</td>
+</tr>
+<tr>
+<td data-label="Decision">Targets</td>
+<td data-label="Behavior to implement">POLICE_CERT 10, APOSTILLE 7, FINGERPRINT 3 working days. Start on the next weekday. Count Monday through Friday, including public holidays.</td>
+</tr>
+<tr>
+<td data-label="Decision">Classification</td>
+<td data-label="Behavior to implement">Delivered first. Otherwise before today is Late. Today through today plus two working days inclusive is At risk. Later is On track. On Friday the window ends Tuesday.</td>
+</tr>
+<tr>
+<td data-label="Decision">Holds</td>
+<td data-label="Behavior to implement">Deadlines keep running. Preserve PT-1009 with a null reason and show “Reason unavailable” internally. Require a trimmed reason for all new holds.</td>
+</tr>
+<tr>
+<td data-label="Decision">Trust boundary</td>
+<td data-label="Behavior to implement">Typed names are unverified. The local exercise has no login. A direct caller can reach staff routes. Keep the demo local and add staff authentication and authorization before public exposure.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+<b>Acceptance check</b>
+<p>Trace PT-1004 from hold to Received. Verify one event and a fresh customer lookup with no reason or staff name.</p>
+</div>
+</section>
+<section id="m1">
+<small>01 · Import</small>
+<h2>Load the 12 orders</h2>
+<p>Keep distinct references, preserve imperfect records and make setup safe to repeat.</p>
+<p class="tools">orders.json · TypeScript · SQLite · Prisma</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer</div>
+<div class="node">No upload step</div>
+<div class="node">Use supplied identity</div>
+<div class="node">Lookup after setup</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations</div>
+<div class="node">Open seeded list</div>
+<div class="node">Inspect held rows</div>
+<div class="node">See missing reason label</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Seed completes</div>
+<div class="node">Both views read orders</div>
+<div class="node">Staff see legacy gaps</div>
+<div class="node">Customer sees status only</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Read JSON array</div>
+<div class="node">Check fields and dates</div>
+<div class="node">Normalize identity</div>
+<div class="node">Insert missing references</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">npm setup script</div>
+<div class="node">Seed module</div>
+<div class="node">Order repository</div>
+<div class="node">SQLite transaction</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>SeedRunner</b>
+<span>orders.json</span>
+<code>run()</code>
+</div>
+<div class="edge">reads 12</div>
+<div class="node">
+<b>SeedRow</b>
+<span>raw fields</span>
+<code>normalize()</code>
+</div>
+<div class="edge">maps to 1</div>
+<div class="node">
+<b>Order</b>
+<span>reference · email</span>
+<code>validate()</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>SeedRow mirrors the ten supplied fields. Store normalized email, keep nullable neededBy, heldFrom and holdReason. No synthetic history. Reject malformed dates, invalid stages and duplicate keys within the file with a reference-specific error.</p>
+<div class="note">
+<b>Acceptance check</b>
+<p>Run twice. Expect 12 orders, zero invented events and no overwritten edits. Match PT-1003 after trimming and lowercasing. Keep PT-1007 and PT-1008. PT-1009 can resume despite its missing reason.</p>
+</div>
+</section>
+<section id="m2">
+<small>02 · Operations list</small>
+<h2>Find orders by stage and deadline</h2>
+<p>Show reference, service, stage, due date and a text flag on every row. Combine a stage filter and a deadline filter with AND. Include On hold and a clear-filters action.</p>
+<p class="tools">React · GET /api/orders · TypeScript date helpers</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer</div>
+<div class="node">No list access in UI</div>
+<div class="node">Use lookup form</div>
+<div class="node">Read one status</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations</div>
+<div class="node">Choose stage</div>
+<div class="node">Choose Late or At risk</div>
+<div class="node">Open matching row</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Staff filter via API</div>
+<div class="node">List selection changes</div>
+<div class="node">Stored order unchanged</div>
+<div class="node">Lookup unaffected</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Read all orders</div>
+<div class="node">Add working days</div>
+<div class="node">Classify open orders</div>
+<div class="node">Apply both filters</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">List page</div>
+<div class="node">GET /api/orders</div>
+<div class="node">Order reader + calendar</div>
+<div class="node">SQLite orders</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>OrderList</b>
+<span>stage · flag</span>
+<code>filter()</code>
+</div>
+<div class="edge">uses</div>
+<div class="node">
+<b>Calendar</b>
+<span>today · targets</span>
+<code>addDays() · flag()</code>
+</div>
+<div class="edge">derives</div>
+<div class="node">
+<b>ListRow</b>
+<span>stage · dueOn · flag</span>
+<code>label()</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>ListRow adds dueOn and flag to reference, service and stage. Flags are Late, At risk, On track or Delivered. Derive them at read time. No cached deadlines. Show an empty state with a reset control.</p>
+<h3>Expected results · 11 January 2027</h3>
+<div class="stats">
+<b>4 Late</b>
+<b>4 At risk</b>
+<b>3 On track</b>
+<b>1 Delivered</b>
+</div>
+<details open>
+<summary>Check all 12 due dates</summary>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Reference</th>
+<th scope="col">Due date</th>
+<th scope="col">Expected flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Reference">PT-1001</td>
+<td data-label="Due date">2027-01-07</td>
+<td data-label="Expected flag">Late</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1002</td>
+<td data-label="Due date">2027-01-11</td>
+<td data-label="Expected flag">At risk</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1003</td>
+<td data-label="Due date">2027-01-12</td>
+<td data-label="Expected flag">At risk</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1004</td>
+<td data-label="Due date">2027-01-18</td>
+<td data-label="Expected flag">On track</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1005</td>
+<td data-label="Due date">2026-12-30</td>
+<td data-label="Expected flag">Delivered</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1006</td>
+<td data-label="Due date">2027-01-15</td>
+<td data-label="Expected flag">On track</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1007</td>
+<td data-label="Due date">2027-01-13</td>
+<td data-label="Expected flag">At risk</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1008</td>
+<td data-label="Due date">2027-01-13</td>
+<td data-label="Expected flag">At risk</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1009</td>
+<td data-label="Due date">2027-01-06</td>
+<td data-label="Expected flag">Late</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1010</td>
+<td data-label="Due date">2027-01-08</td>
+<td data-label="Expected flag">Late</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1011</td>
+<td data-label="Due date">2027-01-22</td>
+<td data-label="Expected flag">On track</td>
+</tr>
+<tr>
+<td data-label="Reference">PT-1012</td>
+<td data-label="Due date">2027-01-08</td>
+<td data-label="Expected flag">Late</td>
+</tr>
+</tbody>
+</table>
+</div>
+</details>
+<div class="note">
+<b>Acceptance check</b>
+<p>On 11 Jan, On hold + Late returns only PT-1009. Issued + At risk returns none. Reset shows 12. Check due today, the second working day and the day beyond.</p>
+</div>
+</section>
+<section id="m3">
+<small>03 · Stage changes</small>
+<h2>Advance, hold or resume</h2>
+<p>The client sends an action and expected revision. The server loads the current state, validates the request and chooses the destination. Only show valid actions in the UI.</p>
+<p class="tools">React forms · POST /api/orders/[reference]/actions · SQLite · Prisma transaction</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer</div>
+<div class="node">View current wording</div>
+<div class="node">Wait for staff update</div>
+<div class="node">Repeat lookup</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations</div>
+<div class="node">Select order</div>
+<div class="node">Enter name and action</div>
+<div class="node">Supply reason for hold</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Staff submits action</div>
+<div class="node">Server accepts or rejects</div>
+<div class="node">Refresh list and history</div>
+<div class="node">Next lookup reads saved stage</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Validate actor and input</div>
+<div class="node">Check stage and version</div>
+<div class="node">Save order and event</div>
+<div class="node">Commit or roll back both</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">Action form</div>
+<div class="node">Action handler</div>
+<div class="node">Transition service</div>
+<div class="node">Transactional store</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>Action</b>
+<span>kind · actor · version</span>
+<code>validate()</code>
+</div>
+<div class="edge">input to</div>
+<div class="node">
+<b>TransitionService</b>
+<span>stage sequence</span>
+<code>decide()</code>
+</div>
+<div class="edge">updates 1</div>
+<div class="node">
+<b>Order</b>
+<span>stage · heldFrom</span>
+<code>apply(action)</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>Action carries advance, hold or resume, actor, expectedVersion and an optional reason. Reject blank names and unexpected destination fields. Increment version and set stageSince to the business date on every success.</p>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Action</th>
+<th scope="col">Valid starting point</th>
+<th scope="col">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Action">Advance</td>
+<td data-label="Valid starting point">Received → Documents checked → Submitted → Issued → Delivered</td>
+<td data-label="Result">Move exactly one arrow. Delivered is terminal.</td>
+</tr>
+<tr>
+<td data-label="Action">Hold</td>
+<td data-label="Valid starting point">Any of the four normal stages before delivery</td>
+<td data-label="Result">Save current stage in heldFrom and trimmed reason. Enter ON_HOLD.</td>
+</tr>
+<tr>
+<td data-label="Action">Resume</td>
+<td data-label="Valid starting point">ON_HOLD with a valid prior stage</td>
+<td data-label="Result">Restore heldFrom exactly. Clear both hold fields. Do not advance.</td>
+</tr>
+<tr>
+<td data-label="Action">Conflict</td>
+<td data-label="Valid starting point">Another request already changed this version</td>
+<td data-label="Result">Return 409 and reload. Check reference and version in the write itself. Require one affected row before inserting the event.</td>
+</tr>
+<tr>
+<td data-label="Action">Invalid input</td>
+<td data-label="Valid starting point">Malformed payload or missing name, unknown staff reference, illegal transition</td>
+<td data-label="Result">Use 400, 404 and 409 respectively. Return a useful staff error without writing.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+<b>Acceptance check</b>
+<p>Try skips, reverse moves, blank holds, repeated holds, advancing while held, resuming an active order and any action on Delivered through the API. Reject stale versions. Failures leave both tables intact.</p>
+</div>
+</section>
+<section id="m4">
+<small>04 · History</small>
+<h2>Explain every change</h2>
+<p>Display the previous and new stage, action, typed name and time in the operations detail view. Keep the reason on hold events so resuming does not erase the explanation.</p>
+<p class="tools">React detail panel · GET /api/orders/[reference]/history · SQLite · Prisma</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer</div>
+<div class="node">Check status</div>
+<div class="node">See current stage only</div>
+<div class="node">No staff timeline</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations</div>
+<div class="node">Open order</div>
+<div class="node">Read newest event first</div>
+<div class="node">Compare with current stage</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Action succeeds</div>
+<div class="node">Event becomes visible</div>
+<div class="node">Staff can verify actor</div>
+<div class="node">Public response omits event</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Capture before and after</div>
+<div class="node">Append within change</div>
+<div class="node">Read by reference</div>
+<div class="node">Order by descending id</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">History panel</div>
+<div class="node">History handler</div>
+<div class="node">Event repository</div>
+<div class="node">SQLite events</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>Order</b>
+<span>reference · version</span>
+<code>apply(action)</code>
+</div>
+<div class="edge">1 has 0..*</div>
+<div class="node">
+<b>OrderEvent</b>
+<span>from · to · actor</span>
+<code>describeChange()</code>
+</div>
+<div class="edge">0..* read by</div>
+<div class="node">
+<b>HistoryPanel</b>
+<span>reference</span>
+<code>render()</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>OrderEvent includes id, orderReference, action, fromStage, toStage, actor, atUtc and optional reason. Use an actual UTC timestamp for ordering context. A seeded order starts with an empty timeline.</p>
+<div class="note">
+<b>Acceptance check</b>
+<p>Hold, resume and advance one order. Expect three events with the correct actors and original hold reason. Simulate a failed event insert and verify the order update rolls back.</p>
+</div>
+</section>
+<section id="m5">
+<small>05 · Customer status</small>
+<h2>Show one safe status</h2>
+<p>Ask for both reference and email. Use a single matching query and return a small, explicit response. Give the same message for a wrong email and an unknown reference.</p>
+<p class="tools">React · POST /api/status · TypeScript response mapper</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer</div>
+<div class="node">Enter both fields</div>
+<div class="node">Submit lookup</div>
+<div class="node">Read status or retry</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations</div>
+<div class="node">Update order internally</div>
+<div class="node">Save private details</div>
+<div class="node">No manual publication</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Customer submits pair</div>
+<div class="node">Match one saved order</div>
+<div class="node">Translate stage</div>
+<div class="node">Return public fields only</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Normalize inputs</div>
+<div class="node">Match both values</div>
+<div class="node">Map allowed fields</div>
+<div class="node">Send uncached response</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">Lookup page</div>
+<div class="node">POST /api/status</div>
+<div class="node">Status service</div>
+<div class="node">SQLite projection</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>Lookup</b>
+<span>reference · email</span>
+<code>normalize()</code>
+</div>
+<div class="edge">matches 0..1</div>
+<div class="node">
+<b>Order</b>
+<span>reference · stage</span>
+<code>publicView()</code>
+</div>
+<div class="edge">produces 1 on match</div>
+<div class="node">
+<b>PublicStatus</b>
+<span>reference · message</span>
+<code>render()</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>PublicStatus contains only reference and message. Omit names, email, reasons, heldFrom, internal flags, dates and event data. Use a POST body, no-store and no identity values in logs. Never send an operations row to this page.</p>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Stored stage</th>
+<th scope="col">Customer message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Stored stage">RECEIVED</td>
+<td data-label="Customer message">We’ve received your order.</td>
+</tr>
+<tr>
+<td data-label="Stored stage">DOCS_CHECKED</td>
+<td data-label="Customer message">We’ve checked your documents.</td>
+</tr>
+<tr>
+<td data-label="Stored stage">SUBMITTED</td>
+<td data-label="Customer message">We’ve submitted your application.</td>
+</tr>
+<tr>
+<td data-label="Stored stage">ISSUED</td>
+<td data-label="Customer message">Your document has been issued.</td>
+</tr>
+<tr>
+<td data-label="Stored stage">DELIVERED</td>
+<td data-label="Customer message">Your document has been delivered.</td>
+</tr>
+<tr>
+<td data-label="Stored stage">ON_HOLD</td>
+<td data-label="Customer message">Your order is on hold. Please contact support for details.</td>
+</tr>
+<tr>
+<td data-label="Stored stage">No matching pair</td>
+<td data-label="Customer message">We couldn’t find an order with those details. Check both fields and try again.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="note">
+<b>Acceptance check</b>
+<p>Match PT-1003 with lowercase email. Verify each of the six messages. Compare wrong-email and missing-reference responses, including HTTP status. Inspect raw JSON for private fields on a held order.</p>
+</div>
+</section>
+<section id="m6">
+<small>06 · Automated tests</small>
+<h2>Prove the rules at the boundaries</h2>
+<p>Use deterministic cases for the calendar and state machine, then exercise the handlers with a separate test database. Run before each handoff.</p>
+<p class="tools">TypeScript · isolated SQLite · npm test · Vitest</p>
+<figure>
+<figcaption>Workflows</figcaption>
+<div class="flow lane">
+<div class="node">Customer case</div>
+<div class="node">Submit matching pair</div>
+<div class="node">Try a mismatch</div>
+<div class="node">Inspect exact response keys</div>
+</div>
+<div class="flow lane">
+<div class="node">Operations case</div>
+<div class="node">Seed test rows</div>
+<div class="node">Post valid and invalid moves</div>
+<div class="node">Read order and events</div>
+</div>
+</figure>
+<figure>
+<figcaption>Interaction</figcaption>
+<div class="flow ">
+<div class="node">Test changes one order</div>
+<div class="node">Read staff history</div>
+<div class="node">Read customer view</div>
+<div class="node">Compare stage and privacy</div>
+</div>
+</figure>
+<figure>
+<figcaption>System design</figcaption>
+<div class="flow ">
+<div class="node">Arrange known state</div>
+<div class="node">Exercise rule or route</div>
+<div class="node">Assert output and writes</div>
+<div class="node">Discard fixture</div>
+</div>
+</figure>
+<figure>
+<figcaption>System architecture</figcaption>
+<div class="flow arch">
+<div class="node">Test runner</div>
+<div class="node">Rule and handler suites</div>
+<div class="node">Test repository</div>
+<div class="node">Temporary SQLite file</div>
+</div>
+</figure>
+<figure>
+<figcaption>Class diagram</figcaption>
+<div class="flow classes">
+<div class="node">
+<b>Fixture</b>
+<span>today · rows</span>
+<code>seed()</code>
+</div>
+<div class="edge">supplies</div>
+<div class="node">
+<b>RuleSuite</b>
+<span>input · expected</span>
+<code>check()</code>
+</div>
+<div class="edge">shares fixture with</div>
+<div class="node">
+<b>RouteSuite</b>
+<span>request · response</span>
+<code>assertWrites()</code>
+</div>
+</div>
+</figure>
+<h3>Data model</h3>
+<p>CalendarCase holds receivedOn, service, today, expectedDue and flag. MoveCase holds starting state, action, expected state and event count. LookupCase holds a pair and expected response keys. Use fresh fixtures per test.</p>
+<div class="note">
+<b>Acceptance check</b>
+<p>Run twice without changing demo data. Include weekend rollover, year boundary, delivery exclusion, hold restoration, competing updates, rollback and response privacy. Record actual results in progress.</p>
+</div>
+</section>
+<section id="delivery">
+<small>Delivery · 330 minutes</small>
+<h2>Timeline & checklist</h2>
+<p>Planning complete. No application code or test results yet. Start with 01. Submission deadline confirmed by the owner — 30 December 2026 at 2:00 PM IST. Suggested schedule for 30 December 2026 — start at 8:00 AM IST and submit by 1:30 PM IST, leaving 30 minutes for upload or form issues.</p>
+<div class="box">
+<table>
+<thead>
+<tr>
+<th scope="col">Time (IST)</th>
+<th scope="col">Budget</th>
+<th scope="col">Milestone</th>
+<th scope="col">Exit check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="Time (IST)">08:00–08:35</td>
+<td data-label="Budget">35 min</td>
+<td data-label="Milestone">01 · Foundation and import</td>
+<td data-label="Exit check">Scaffold app, migrate, seed twice and verify 12 rows. Record Prisma learning.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">08:35–09:15</td>
+<td data-label="Budget">40 min</td>
+<td data-label="Milestone">02 · Dates and list</td>
+<td data-label="Exit check">Compare all flags, test boundaries and combine filters.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">09:15–10:10</td>
+<td data-label="Budget">55 min</td>
+<td data-label="Milestone">03 + 04 · Changes and history</td>
+<td data-label="Exit check">Ship together. Verify rejection, restoration and atomic writes.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">10:10–10:45</td>
+<td data-label="Budget">35 min</td>
+<td data-label="Milestone">05 · Customer lookup</td>
+<td data-label="Exit check">Verify matching, generic failure and response privacy.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">10:45–11:30</td>
+<td data-label="Budget">45 min</td>
+<td data-label="Milestone">06 · Regression and review</td>
+<td data-label="Exit check">Complete automated coverage, run tests and walk both pages.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">11:30–12:30</td>
+<td data-label="Budget">60 min</td>
+<td data-label="Milestone">Part 2 · Owner only</td>
+<td data-label="Exit check">Owner completes this independently, including the README explanation of up to 200 words.</td>
+</tr>
+<tr>
+<td data-label="Time (IST)">12:30–13:30</td>
+<td data-label="Budget">60 min</td>
+<td data-label="Milestone">Submission</td>
+<td data-label="Exit check">Fresh clone, README, 3–5 minute video, GitHub link and form.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>Owner checklist</h3>
+<p>Check milestones after verifying the exit criteria. Checks stay in this browser when local storage is available. They are independent of agent progress notes.</p>
+<div class="note">
+<output>
+</output>
+<progress max="7" value="0">
+</progress>
+<label>
+<input type="checkbox" value="0"> 01 · Foundation and import</label>
+<label>
+<input type="checkbox" value="1"> 02 · Dates and list</label>
+<label>
+<input type="checkbox" value="2"> 03 + 04 · Changes and history</label>
+<label>
+<input type="checkbox" value="3"> 05 · Customer lookup</label>
+<label>
+<input type="checkbox" value="4"> 06 · Regression and review</label>
+<label>
+<input type="checkbox" value="5"> Part 2 · Owner only</label>
+<label>
+<input type="checkbox" value="6"> Submission</label>
+</div>
+<h3>At each handoff</h3>
+<p>Commit incrementally at each working milestone. Claude records changed files, checks and blockers in .ai/PROGRESS.md. Codex verifies the diff against .ai/REVIEW.md. Re-read shared files at handoff and update the browser plan when scope or decisions change.</p>
+<p>Walk through a held order, a rejected direct request and a customer lookup. Check the actual code and test output. The owner should be able to explain and change the selected code live. Assessment weights are 30% product thinking, 30% working code, 20% learning and 20% communication.</p>
+<h3>Before submission</h3>
+<p>In the README cover setup and tests, ambiguous rules and data, new-tool learning and confusion, AI contributions, what you checked and one actual correction. Include gaps, next steps and time spent. Record the app and one piece of code you’re proud of. Check repository and video access before submitting.</p>
+<p>
+<a href="https://docs.google.com/forms/d/e/1FAIpQLSce_jv1quTnnFE5EDt2K-3uRr1rmXlwe0grjvCzD2LoZLpyjA/viewform">Submission form</a> · <a href="mailto:sourabh@globeia.com">Contact Globeia</a>
+</p>
+</section>
+</article>
+</main>
+<script>
+const boxes = [...document.querySelectorAll('input')]
+function count(){
+ const n = boxes.filter(b=>b.checked).length
+ document.querySelector('progress').value=n
+ document.querySelector('output').textContent=n+' of 7 milestones checked'
+}
+boxes.forEach(b=>{
+ const key='papertrail.plan.v1.'+b.value
+ try{b.checked=localStorage.getItem(key)==='yes'}catch{}
+ b.onchange=()=>{count();try{localStorage.setItem(key,b.checked?'yes':'no')}catch{}}
+})
+count()
+const menu=[...document.querySelectorAll('nav a')]
+function highlight(){
+ const active=menu.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<160).pop()||menu[0]
+ menu.forEach(a=>a.classList.toggle('on',a===active))
+}
+addEventListener('scroll',highlight,{passive:true})
+highlight()
+let closed=[]
+onbeforeprint=()=>{closed=[...document.querySelectorAll('details:not([open])')];closed.forEach(d=>d.open=true)}
+onafterprint=()=>closed.forEach(d=>d.open=false)
+</script>
+</body>
+</html>
