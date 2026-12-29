@@ -8,10 +8,11 @@
   },
   "scripts": {
     "postinstall": "prisma generate",
-    "predev": "prisma migrate deploy",
+    "db:setup": "prisma migrate deploy && tsx prisma/seed.ts",
+    "predev": "npm run db:setup",
     "dev": "next dev -H localhost",
-    "prebuild": "prisma migrate deploy",
     "build": "next build",
+    "prestart": "npm run db:setup",
     "start": "next start -H localhost",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
@@ -28,6 +29,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "prisma": "7.10.1",
+    "tsx": "4.23.18",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   }

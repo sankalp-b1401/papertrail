@@ -1,0 +1,23 @@
+@font-face {
+  font-family: "Figtree";
+  src: url("./figtree-latin-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --papertrail-petrol: #004943;
+  --papertrail-mint: #91E5B5;
+  --papertrail-ivory: #FFF8EE;
+}
+.papertrail-wordmark {
+  font-family: "Figtree", sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  font-style: normal;
+  font-kerning: normal;
+  letter-spacing: 0.025em;
+  line-height: 1;
+  text-transform: lowercase;
+  color: var(--papertrail-petrol);
+}

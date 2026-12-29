@@ -4,22 +4,192 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PaperTrail · Project plan</title>
-<style>*{box-sizing:border-box}html{scroll-padding-top:20px}body{margin:0;color:#192e38;background:#f5f6f2;font:16px/1.55 "Segoe UI",sans-serif;--green:#006b59;--line:#d8e1dd}a{color:var(--green);text-underline-offset:4px}aside{position:fixed;inset:0 auto 0 0;width:248px;background:#102e34;color:#cbe0dc;padding:36px 20px;overflow:auto}aside strong{display:flex;align-items:center;gap:12px;font-size:23px;color:white;margin:0 10px 36px}svg{width:32px}nav a{display:block;color:inherit;text-decoration:none;padding:9px 12px;border-radius:7px;font-size:15px}nav a:hover,nav a.on{background:#265058;color:white}nav small{color:#8cbbb4;display:block;margin:24px 12px 6px}button{background:transparent;color:inherit;border:1px solid #638682;border-radius:7px;padding:9px 14px;cursor:pointer;margin:28px 12px}main{margin-left:248px;padding:42px clamp(20px,5vw,90px) 100px}article{max-width:1060px;margin:auto}header,section{margin-bottom:44px}header{border-bottom:1px solid var(--line);padding-bottom:22px}small,.tag{font:700 12px/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:1.3px;color:var(--green)}h1,h2,h3,p{margin:0 0 12px}h1,h2{letter-spacing:-.035em;line-height:1.14}h1{font-size:clamp(36px,5vw,60px);margin-top:9px}h2{font-size:clamp(27px,3vw,38px);margin-top:6px}h3{font-size:19px;margin-top:24px}p{max-width:82ch;color:#42565d}section{border-top:1px solid #becdc7;padding-top:35px}header+section{border:0;padding-top:0}.box,figure,.note{margin:16px 0 22px;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}.note{padding:18px 22px;background:#e4f2eb;border:0;color:#164f45}.note p{margin:4px 0;color:inherit}.tools{font:14px/1.7 Consolas,monospace;color:var(--green);overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:13px 16px;overflow-wrap:anywhere}th{background:#e6ece9;font-size:13px}td{border-top:1px solid var(--line)}td:first-child{font-weight:600;color:#153f41;width:19%}figure{padding:20px}figcaption{font-weight:650;margin-bottom:13px}.flow{display:flex;align-items:stretch;gap:24px;margin:9px 0}.node{position:relative;flex:1;min-width:0;text-align:center;align-content:center;padding:12px 8px;background:#eff3f6;border-radius:7px;font-size:14px;overflow-wrap:anywhere}.node+.node:before{content:"→";position:absolute;right:100%;width:24px;top:50%;transform:translateY(-50%);color:#60827e;font-size:18px}.lane .node:first-child{background:#16494d;color:white;font-weight:600}.lane:nth-child(2) .node:first-child{background:#126d60}.arch .node{background:#e4f2eb}.classes{gap:10px;align-items:center}.classes .node{border:1px solid #adc9c1;background:white;padding:0}.node b,.node span,.node code{display:block;padding:9px}.node b{background:#16494d;color:white}.node code{border-top:1px solid var(--line);font-size:13px}.edge{max-width:102px;text-align:center;font-size:12px;color:var(--green);flex:0 1 16%}.edge:after{content:"⟶";display:block;font-size:21px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats b{padding:14px;background:#e5ece9;border-radius:8px}.stats b:first-child{background:#f7e3df;color:#953c2d}.stats b:nth-child(2){background:#f7ebcc;color:#80520a}details summary{cursor:pointer;color:var(--green);font-weight:600}li{margin:10px 0}input{accent-color:var(--green);width:17px;height:17px;vertical-align:middle}label{display:block;padding:8px 0;cursor:pointer}label:has(:checked){text-decoration:line-through}progress{accent-color:var(--green);width:100%}
-@media(max-width:1050px){aside{position:static;width:auto;padding:14px}aside strong{margin:0 8px 10px}nav{display:flex;overflow:auto;white-space:nowrap}nav small,button{display:none}main{margin:0;padding:25px}}
-@media(max-width:740px){main{padding:20px 14px}.flow{flex-direction:column;gap:23px}.node+.node:before{content:"↓";top:-12px;right:calc(50% - 12px)}.classes{gap:3px}.classes .node{width:100%}.edge:after{content:"↓"}.stats{grid-template-columns:1fr 1fr}figure{padding:13px}thead{display:none}tr,td{display:block}tr+tr{border-top:1px solid var(--line)}td,td:first-child{border:0;width:100%;padding:6px 12px}td:before{content:attr(data-label);display:block;font-size:11px;color:var(--green);font-weight:bold;text-transform:uppercase}tr{padding:8px 0}}
-@media print{aside,script,button{display:none}main{margin:0;padding:0}body{background:white;font-size:11pt}section{break-before:page}header+section{break-before:auto}figure,tr,.note,h3{break-inside:avoid}h3{break-after:avoid}*{print-color-adjust:exact}}</style>
+<link rel="stylesheet" href="../public/brand/papertrail.css">
+<style>
+*{box-sizing:border-box}
+:root{
+  --petrol:var(--papertrail-petrol);
+  --mint:var(--papertrail-mint);
+  --ivory:var(--papertrail-ivory);
+  --soft:#dbf6e8;
+  --ink:#183936;
+  --muted:#486660;
+  --line:#d8e1dd;
+  --outline:#67847d;
+  --pressed:#00352f;
+  --text:system-ui,"Segoe UI",sans-serif;
+  --display:Figtree,var(--text);
+}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--ivory);color:var(--ink);font:1rem/1.5 var(--text);font-variant-numeric:tabular-nums}
+a,summary{color:var(--petrol);text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--petrol);outline-offset:3px;box-shadow:0 0 0 3px white}
+h1,h2,h3,figcaption{color:var(--petrol);font:800 1.25rem/1.75rem var(--display);margin:0 0 12px}
+h1{font-size:2rem;line-height:2.5rem}
+h2{font-size:1.5rem;line-height:2rem}
+h3{margin-top:24px}
+p{max-width:80ch;margin:0 0 12px}
+small,.tools,.edge{font:600 .8125rem/1.25rem var(--text);color:var(--muted)}
+small{display:block;margin-bottom:4px}
+button,summary,label{cursor:pointer;min-height:44px}
+button{border:1px solid var(--outline);border-radius:8px;background:white;color:var(--petrol);padding:9px 16px;font:600 1rem/1.5rem var(--text)}
+button:hover,button:active{background:var(--pressed);color:var(--ivory)}
+aside{position:fixed;inset:0 auto 0 0;width:264px;display:flex;flex-direction:column;gap:24px;background:var(--petrol);padding:24px;overflow:auto}
+.brand{display:grid;place-items:center;padding:16px;background:var(--ivory);border-radius:12px}
+.brand img{display:block;max-width:100%}
+nav a{display:block;min-height:44px;border-radius:8px;padding:12px;color:var(--ivory);font:600 .875rem/1.25rem var(--text);text-decoration:none}
+nav a:hover{background:var(--pressed);text-decoration:underline}
+nav a[aria-current]{background:var(--mint);color:var(--petrol)}
+nav small{color:var(--mint);margin:20px 12px 4px}
+aside button{margin-top:auto;background:transparent;border-color:var(--mint);color:var(--ivory)}
+#contents{display:none}
+main{margin-left:264px;padding:40px clamp(24px,4vw,64px) 96px}
+article{max-width:1040px;margin:auto;overflow-wrap:anywhere}
+header,section{margin-bottom:32px}
+section+section{border-top:1px solid var(--line);padding-top:32px}
+.overview{display:grid;grid-template-columns:1.4fr 1fr 1fr;background:var(--petrol);border-radius:12px;color:var(--ivory);margin-top:20px}
+.overview>*{padding:20px 24px;min-width:0;color:inherit;text-decoration:none;font:800 1.25rem/1.75rem var(--display)}
+.overview small{color:var(--mint)}
+.overview a{background:var(--mint);border-radius:12px;color:var(--petrol)}
+.overview a small{color:inherit}
+.overview a:hover{text-decoration:underline}
+.box,figure,.note{background:white;border-radius:12px;margin:16px 0 24px;border:1px solid var(--line)}
+.box{overflow:hidden}
+figure,.note{padding:24px}
+.note{background:var(--soft);border:0;color:var(--petrol)}
+.note p{margin:4px 0 0}
+.tools{font-weight:400}
+table{border-collapse:collapse;width:100%;font:.875rem/1.25rem var(--text)}
+th,td{padding:16px;text-align:left;vertical-align:top}
+th,td:first-child{color:var(--petrol);font-weight:600}
+th{background:var(--soft)}
+td{border-top:1px solid var(--line);height:56px}
+td:first-child{width:19%}
+tbody tr:hover{background:var(--ivory)}
+.flow{display:flex;align-items:stretch;gap:24px;margin-top:12px}
+.node{position:relative;flex:1;min-width:0;text-align:center;align-content:center;padding:12px 8px;border-radius:8px;background:var(--ivory);font:.875rem/1.25rem var(--text)}
+.node+.node:before{content:"→";position:absolute;right:100%;width:24px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.25rem}
+.arch .node,.lane .node{background:var(--soft)}
+.lane .node:first-child,.node b{background:var(--petrol);color:var(--ivory);font-weight:600}
+.lane:nth-child(2) .node:first-child{background:var(--mint);color:var(--petrol)}
+.classes{gap:8px;align-items:center}
+.classes .node{border:1px solid var(--line);background:white;padding:0;overflow:hidden}
+.node b,.node span,.node code{display:block;padding:10px}
+.node code{border-top:1px solid var(--line);font-size:.8125rem}
+.edge{max-width:104px;text-align:center;flex:0 1 16%}
+.edge:after{content:"⟶";display:block;font-size:1.25rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.stats b{padding:16px;background:var(--soft);color:var(--petrol);border-radius:8px}
+.stats b:first-child,.late{background:#fce6e2;color:#922e28}
+.stats b:nth-child(2),.risk{background:#ffecc2;color:#714500}
+.stats b:last-child,.delivered{background:var(--mint);color:var(--petrol)}
+.track{background:var(--soft);color:var(--petrol)}
+summary{padding:10px 0;font-weight:600;text-decoration:underline}
+.checklist{background:white;border:1px solid var(--line)}
+output{font-weight:600}
+progress,input{accent-color:var(--petrol)}
+progress{display:block;width:100%;height:16px;margin:8px 0 16px}
+label{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+input{width:20px;height:20px;margin:0;flex-shrink:0}
+label:has(:checked){color:var(--muted);text-decoration:line-through}
+@media screen and (max-width:1050px){
+  html{scroll-padding-top:96px}
+  aside{position:sticky;top:0;z-index:2;width:auto;display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;max-height:85vh;padding:12px 16px}
+  .brand{width:156px;padding:12px}
+  #contents{display:block}
+  aside button{margin:0}
+  nav{grid-column:1/-1;order:4}
+  #contents[aria-expanded="false"]~nav{display:none}
+  main{margin:0;padding:24px}
+}
+@media screen and (max-width:767px){
+  .brand{width:64px}
+  aside{gap:8px}
+  aside button{padding:9px 12px}
+  .print-extra{display:none}
+  main{padding:24px 16px}
+  h1{font-size:1.75rem;line-height:2.25rem}
+  h2{font-size:1.375rem;line-height:1.75rem}
+  .overview{grid-template-columns:1fr}
+  .overview>*{padding:12px 16px}
+  figure,.note{padding:16px}
+  .flow{flex-direction:column;gap:24px}
+  .node+.node:before{content:"↓";top:-12px;right:calc(50% - 12px)}
+  .classes{gap:4px}
+  .classes .node{width:100%}
+  .edge:after{content:"↓"}
+  .stats{grid-template-columns:1fr 1fr}
+  thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  tr,td{display:block}
+  tr+tr{border-top:1px solid var(--line)}
+  td,td:first-child{border:0;width:100%;height:auto;padding:6px 16px}
+  td:before{content:attr(data-label);display:block;font-size:.8125rem;color:var(--muted);font-weight:600}
+  tr{padding:8px 0}
+}
+@media print{
+  @page{margin:14mm}
+  aside{display:none}
+  main{margin:0;padding:0}
+  body{background:white}
+  section+section{break-before:page;border:0;padding-top:0}
+  figure,tr,.note,.overview,.spec>div{break-inside:avoid}
+  h2,h3,small,summary{break-after:avoid}
+  .box{overflow:visible}
+  .overview>*{padding:12px}
+  *{print-color-adjust:exact}
+}
+.ui-title{font:800 2rem/2.5rem var(--display);color:var(--petrol)}
+.gallery,.palette,.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:16px 0}
+.gallery a,.palette div,.badges div,.sample{border:1px solid #d8e1dd;border-radius:12px;background:white;padding:16px;break-inside:avoid}
+.gallery a{display:block;text-decoration:none;background:#fff8ee}
+.gallery a:hover b{text-decoration:underline}
+.gallery span{height:124px;display:grid;place-items:center}
+.gallery img{max-width:100%;height:auto}
+#ui b,.gallery em,.palette em,.badges em,.spec em{display:block}
+#ui em{font:normal 13px/20px system-ui;color:#486660;margin-top:4px}
+.palette i{display:block;height:60px;border-radius:6px;border:1px solid #18393622;margin-bottom:10px}
+.badges{grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr))}
+.badges div{padding:12px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font:600 13px/20px system-ui}
+.spec>div{display:grid;grid-template-columns: minmax(210px,38%) 1fr;align-items:center;gap:16px;padding:16px;border-bottom:1px solid #d8e1dd;break-inside:avoid}
+.spec>div:last-child{border:0}
+.spec b,.sample{font:600 14px/20px system-ui}
+.sample{background:#fff8ee;padding:24px;font-variant-numeric:tabular-nums;container-type:inline-size;margin:16px 0}
+.sample img{display:block;max-width:100%;margin-bottom:24px}
+.ui-title{font-size:32px;line-height:40px}
+.sample em{display:block}
+.sheet{margin-top:16px;background:white;border:1px solid #d8e1dd;border-radius:12px;overflow:hidden}
+.rec{display:grid;grid-template-columns:1fr 1.6fr 1.5fr 1fr 1fr .55fr;gap:8px;padding:12px 16px;min-height:56px;align-items:center;border-top:1px solid #d8e1dd;font-weight:400}
+.rec:first-child{font-weight:600;background:#dbf6e8;border:0}
+.rec span:first-child,.rec span:nth-child(4),.rec u{font-weight:600;color:#004943}
+.lookup{max-width:480px;background:white;margin:auto;border-radius:12px;padding:24px}
+.field,.cta{display:block;border-radius:8px;padding:9px 12px;margin:8px 0 16px;border:1px solid #67847d;font:400 16px/24px system-ui}
+.cta{background:#004943;color:#fff8ee;text-align:center;font-weight:600;border-color:#004943}
+.result{padding:16px;background:#dbf6e8;border-radius:8px;color:#004943;font:400 16px/24px system-ui}
+@container(max-width:720px){
+.rec:first-child{display:none}
+.rec{grid-template-columns:1fr;gap:12px}
+.rec span{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.rec span:before{content:attr(data-field);color:#486660;font:400 13px/20px system-ui}
+.lookup{padding:16px}.ui-title{font-size:28px;line-height:36px}
+}
+
+@media screen and (max-width:767px){.spec>div{grid-template-columns:1fr;gap:8px}.sample{padding:16px}}
+@media print{.sample{break-inside:auto}.lookup,.rec{break-inside:avoid}}
+</style>
 </head>
 <body>
 <aside>
-<strong>
-<svg viewBox="0 0 32 36" aria-hidden="true">
-<path d="M1 7h20l5 6v22H1z" fill="#63cfaf"/>
-<path d="M7 1h17l7 7v21H7z" fill="#fafaf0"/>
-<path d="M12 12h14m-14 5h14m-14 5h8" stroke="#105347" stroke-width="2"/>
-</svg>PaperTrail</strong>
-<nav>
+<picture class="brand">
+<source media="(max-width:767px)" srcset="../public/brand/papertrail-icon.png">
+<source media="(max-width:1050px)" srcset="../public/brand/papertrail-wordmark.png">
+<img src="../public/brand/papertrail-horizontal.png" width="176" alt="PaperTrail">
+</picture>
+<button id="contents" aria-controls="chapters" aria-expanded="false">Sections</button>
+<nav id="chapters" aria-label="Project plan">
 <a href="#stack">Tech stack</a>
 <a href="#m0">Project overview</a>
+<a href="#ui">Brand &amp; UI</a>
 <small>Core application</small>
 <a href="#m1">01 · Import</a>
 <a href="#m2">02 · Operations list</a>
@@ -30,14 +200,19 @@
 <small>Delivery</small>
 <a href="#delivery">Timeline & checklist</a>
 </nav>
-<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="window.print()">Print<span class="print-extra"> / Save PDF</span></button>
 </aside>
 <main>
 <article>
 <header>
 <small>Globeia &nbsp; / &nbsp; Owner’s guide</small>
-<h1>PaperTrail project plan</h1>Planning complete &nbsp; · &nbsp; 5 h 30 min planned &nbsp; · &nbsp; 12 sample orders
-<div class="note"><strong>Submission deadline · <time datetime="2026-12-30T14:00:00+05:30">30 December 2026 at 2:00 PM IST</time></strong></div></header>
+<h1>PaperTrail project plan</h1>
+<div class="overview">
+<div><small>Submission deadline</small><time datetime="2026-12-30T14:00:00+05:30">30 Dec 2026 · 2 PM IST</time></div>
+<div><small>Planned effort</small>5 h 30 min</div>
+<a href="#delivery"><small>Owner checklist</small><span id="total">View milestones</span> →</a>
+</div>
+</header>
 <section id="stack">
 <small>Technology</small>
 <h2>Tech stack</h2>
@@ -147,19 +322,26 @@
 <div class="edge">reads and writes</div>
 <div class="node">
 <b>Order</b>
-<span>reference · stage</span>
+<span>id · reference · stage</span>
 <code>apply(action)</code>
 </div>
 <div class="edge">1 has 0..*</div>
 <div class="node">
 <b>OrderEvent</b>
-<span>actor · at</span>
+<span>id · orderId · atUtc</span>
 <code>describeChange()</code>
 </div>
 </div>
 </figure>
 <h3>Data model</h3>
-<p>Order = current state, keyed by reference. OrderEvent = immutable change, linked by reference. ListRow and PublicStatus are derived views. No separate customer account or service table.</p>
+<p>Each order has an internal UUIDv4 and a unique public reference such as PT-1001. Both live on the same row. Each event has its own UUIDv4 and points to Order.id through orderId. The relationship survives a reference correction. ListRow and PublicStatus are derived views. No separate customer account or service table.</p>
+<figure>
+<figcaption>Order identity · planned migration</figcaption>
+<div class="flow lane"><div class="node">Customer</div><div class="node">PT-1001 + email</div><div class="node">Match one order</div><div class="node">Reference + message</div></div>
+<div class="flow lane"><div class="node">Operations</div><div class="node">Select PT-1001</div><div class="node">Use Order.id</div><div class="node">Events by orderId</div></div>
+</figure>
+<p>Staff routes use the order UUID. Reject malformed UUIDs with 400 and unknown valid IDs with 404. Use 409 for a stale version. Staff see references on screen. The customer lookup accepts only reference and email and returns only reference and message. UUIDs provide identity, not authorization.</p>
+<div class="note"><b>Foundation update</b><p>01A · UUIDv4 migration — pending implementation before 02. Preserve existing rows and event ownership. Test fresh setup and an upgrade with populated history. Seed twice and verify stable IDs.</p></div>
 <h3>Relational schema</h3>
 <p>PK means primary key, FK means foreign key and ? marks an optional field.</p>
 <div class="box">
@@ -174,7 +356,7 @@
 <tbody>
 <tr>
 <td data-label="Model">Order · identity</td>
-<td data-label="Fields and types">reference TEXT PK, customerName TEXT, email TEXT</td>
+<td data-label="Fields and types">id TEXT PK (UUIDv4), reference TEXT UNIQUE, customerName TEXT, email TEXT</td>
 <td data-label="Contract">Trim and uppercase reference, trim and lowercase email. Email can repeat.</td>
 </tr>
 <tr>
@@ -189,8 +371,8 @@
 </tr>
 <tr>
 <td data-label="Model">OrderEvent · identity</td>
-<td data-label="Fields and types">id INTEGER PK autoincrement, orderReference TEXT FK → Order.reference</td>
-<td data-label="Contract">One order has zero or more events. Restrict deletion. Index reference and id.</td>
+<td data-label="Fields and types">id TEXT PK (UUIDv4), orderId TEXT FK → Order.id</td>
+<td data-label="Contract">One order has zero or more events. Restrict deletion. Index (orderId, atUtc, id).</td>
 </tr>
 <tr>
 <td data-label="Model">OrderEvent · change</td>
@@ -238,6 +420,80 @@
 <p>Trace PT-1004 from hold to Received. Verify one event and a fresh customer lookup with no reason or staff name.</p>
 </div>
 </section>
+<section id="ui">
+<small>Interface guide</small>
+<h2>Brand & UI</h2>
+<p>Use the same light surfaces and type scale on both pages. Staff scan rows for dates and exceptions. Customers see one order and a short, direct answer.</p>
+<h3>Logo library</h3>
+<p>Use the original transparent PNGs on ivory or white. Preserve proportions and embossed texture. Leave at least 12 px clear on all sides. Use “PaperTrail” as the accessible name once per logo group. Use empty alt text for a repeated decorative mark.</p>
+<div class="gallery">
+<a href="../public/brand/papertrail-horizontal.png"><span><img src="../public/brand/papertrail-horizontal.png" width="176" alt="PaperTrail"></span><b>Horizontal</b><em>176 px wide · desktop header</em></a>
+<a href="../public/brand/papertrail-wordmark.png"><span><img src="../public/brand/papertrail-wordmark.png" width="132" alt="PaperTrail"></span><b>Wordmark</b><em>132 px wide · compact header</em></a>
+<a href="../public/brand/papertrail-icon.png"><span><img src="../public/brand/papertrail-icon.png" width="40" alt="PaperTrail"></span><b>Icon</b><em>40 px square · narrow navigation</em></a>
+<a href="../public/brand/papertrail-stacked.png"><span><img src="../public/brand/papertrail-stacked.png" width="120" alt="PaperTrail"></span><b>Stacked</b><em>120 px wide · welcome page or print</em></a>
+</div>
+<p>Open a logo for its full-size PNG. Assets live in <code>public/brand/</code> with the <a href="../public/brand/README.md">original notes</a>, <a href="../public/brand/papertrail.css">stylesheet</a> and <a href="../public/brand/OFL.txt">font license</a>.</p>
+<h3>Color palette</h3>
+<p>The first three colors come from the artwork. The remaining colors support text, surfaces and controls.</p>
+<div class="palette">
+<div><i style="background:#004943"></i><b>Deep petrol</b><code>#004943</code><em>Primary actions, headings, links</em></div>
+<div><i style="background:#91E5B5"></i><b>Soft mint</b><code>#91E5B5</code><em>Selection and confirmation fills</em></div>
+<div><i style="background:#FFF8EE"></i><b>Warm ivory</b><code>#FFF8EE</code><em>Page background and inverted text</em></div>
+<div><i style="background:#FFFFFF"></i><b>Surface</b><code>#FFFFFF</code><em>Forms and table rows</em></div>
+<div><i style="background:#183936"></i><b>Ink</b><code>#183936</code><em>Body text and order data</em></div>
+<div><i style="background:#486660"></i><b>Secondary</b><code>#486660</code><em>Hints and timestamps</em></div>
+<div><i style="background:#67847D"></i><b>Outline</b><code>#67847D</code><em>Field borders</em></div>
+<div><i style="background:#00352F"></i><b>Pressed</b><code>#00352F</code><em>Primary hover and active fill</em></div>
+</div>
+<p>Pair petrol with ivory or mint. Underline text links. Reserve mint for backgrounds on light pages. Use the Late pair for errors, Delivered for success and On hold for a paused stage. Keep the deadline flag visible even when a stage is on hold.</p>
+<div class="badges">
+<div><span class="pill" style="color:#922E28;background:#FCE6E2">Late</span><em>#922E28 on #FCE6E2<br>6.64:1 contrast</em></div>
+<div><span class="pill" style="color:#714500;background:#FFECC2">At risk</span><em>#714500 on #FFECC2<br>7.06:1 contrast</em></div>
+<div><span class="pill" style="color:#004943;background:#DBF6E8">On track</span><em>#004943 on #DBF6E8<br>9.03:1 contrast</em></div>
+<div><span class="pill" style="color:#004943;background:#91E5B5">Delivered</span><em>#004943 on #91E5B5<br>6.92:1 contrast</em></div>
+<div><span class="pill" style="color:#434765;background:#ECECF6">On hold</span><em>#434765 on #ECECF6<br>7.69:1 contrast</em></div>
+</div>
+<p>Petrol on ivory measures 9.79:1 and petrol on mint measures 6.92:1. Pair every status color with a written label.</p>
+<h3>Typography</h3>
+<p>Use the bundled Latin Figtree 800 for headings. Use system-ui, “Segoe UI”, sans-serif for all other text and as fallback. Keep tracking normal, use sentence case and set tabular numerals on references, dates and times. Use rem units based on 16 px. Keep the artwork for logos. If editable brand text is needed, use the supplied .papertrail-wordmark class, lowercase at 32/32, weight 800 and +0.025em tracking.</p>
+<p>Each row lists family, weight and size/line height in pixels. Mobile overrides apply below 768 px.</p>
+<div class="box spec">
+<div><div><b>Page title</b><em>Figtree 800 · 32/40 · mobile 28/36</em></div><span style="font:800 32px/40px Figtree,system-ui;color:#004943;font-variant-numeric:tabular-nums">Orders</span></div>
+<div><div><b>Section heading</b><em>Figtree 800 · 24/32 · mobile 22/28</em></div><span style="font:800 24px/32px Figtree,system-ui;color:#004943;font-variant-numeric:tabular-nums">Order history</span></div>
+<div><div><b>Panel heading</b><em>Figtree 800 · 20/28</em></div><span style="font:800 20px/28px Figtree,system-ui;color:#004943;font-variant-numeric:tabular-nums">Change stage</span></div>
+<div><div><b>Body & inputs</b><em>System UI 400 · 16/24</em></div><span style="font:400 16px/24px system-ui;color:#183936;font-variant-numeric:tabular-nums">We’ve received your order.</span></div>
+<div><div><b>Primary button</b><em>System UI 600 · 16/24</em></div><span style="font:600 16px/24px system-ui;color:#183936;font-variant-numeric:tabular-nums">Check status</span></div>
+<div><div><b>Field label & table header</b><em>System UI 600 · 14/20</em></div><span style="font:600 14px/20px system-ui;color:#183936;font-variant-numeric:tabular-nums">Order reference</span></div>
+<div><div><b>Table cell</b><em>System UI 400 · 14/20</em></div><span style="font:400 14px/20px system-ui;color:#183936;font-variant-numeric:tabular-nums">Police certificate</span></div>
+<div><div><b>Reference & date</b><em>System UI 600 · 14/20</em></div><span style="font:600 14px/20px system-ui;color:#183936;font-variant-numeric:tabular-nums">PT-1003 · 12 Jan 2027</span></div>
+<div><div><b>Status badge</b><em>System UI 600 · 13/20</em></div><span style="font:600 13px/20px system-ui;color:#183936;font-variant-numeric:tabular-nums">On track</span></div>
+<div><div><b>Hint & timestamp</b><em>System UI 400 · 13/20</em></div><span style="font:400 13px/20px system-ui;color:#486660;font-variant-numeric:tabular-nums">Updated at 09:15 UTC</span></div>
+</div>
+<h3>Layout & interaction</h3>
+<p>Use a 4 px base with 8 px between labels and fields, 16 px between controls, 24 px panel padding and 32 px between sections. Give controls 8 px corners and panels 12 px corners. Use white panels on ivory with subtle separators. Below 768 px use 16 px outer gutters and panel padding, stack controls and make primary actions full width.</p><p>Use 44 px minimum control height. Give keyboard focus a 3 px petrol outline with 3 px white separation. During a request, disable repeat submission and show Checking… or Saving… in text. Announce results in a polite live region and associate errors with inputs. Verify keyboard order, 200% zoom and a 320 px viewport.</p>
+<h3>Operations · /ops</h3>
+<p>Use a centered 1200 px maximum width. Show the business date, stage and deadline filters, reset and result count above a semantic table. Use 56 px minimum rows. Below 768 px switch to labeled order cards. Keep reference, service, stage, due date, flag and an explicit View action visible. If no rows match, offer Clear filters.</p>
+<div class="sample"><img src="../public/brand/papertrail-horizontal.png" width="176" alt="PaperTrail">
+<div class="ui-title">Orders</div><em>11 January 2027 · Sample rows</em>
+<div class="sheet">
+<div class="rec"><span data-field="Reference">Reference</span><span data-field="Service">Service</span><span data-field="Stage">Stage</span><span data-field="Due date">Due date</span><span data-field="Deadline">Deadline</span><span data-field="Action">Action</span></div>
+<div class="rec"><span data-field="Reference">PT-1009</span><span data-field="Service">Police certificate</span><span data-field="Stage">On hold</span><span data-field="Due date">6 Jan</span><span data-field="Deadline"><span class="pill" style="color:#922E28;background:#FCE6E2">Late</span></span><span data-field="Action"><u>View</u></span></div>
+<div class="rec"><span data-field="Reference">PT-1002</span><span data-field="Service">Apostille</span><span data-field="Stage">Documents checked</span><span data-field="Due date">11 Jan</span><span data-field="Deadline"><span class="pill" style="color:#714500;background:#FFECC2">At risk</span></span><span data-field="Action"><u>View</u></span></div>
+<div class="rec"><span data-field="Reference">PT-1006</span><span data-field="Service">Police certificate</span><span data-field="Stage">Submitted</span><span data-field="Due date">15 Jan</span><span data-field="Deadline"><span class="pill" style="color:#004943;background:#DBF6E8">On track</span></span><span data-field="Action"><u>View</u></span></div>
+</div>
+</div>
+<p>Open details inline after the selected order. Show a typed staff name, valid actions, a required reason when placing a hold and newest-first history. Use petrol for the next step and an outlined button for Hold. For a held order offer Resume. Delivered is read-only. Keep errors beside the relevant field. On a conflict, reload the order and explain the change.</p>
+<h3>Customer · /status</h3>
+<p>Center a single column up to 480 px wide. Use visible labels for reference and email, then Check status. Show the matching reference and plain-language message in place. Clear stale results on edit. Give the same retry message for either mismatch. Keep staff controls, reasons and deadline flags off this page.</p>
+<div class="sample"><div class="lookup">
+<img src="../public/brand/papertrail-wordmark.png" width="132" alt="PaperTrail">
+<div class="ui-title">Track your order</div>
+<div style="margin-top:24px">Order reference<span class="field">PT-1003</span>Email address<span class="field">mei.tanaka@example.com</span></div>
+<span class="cta">Check status</span>
+<div class="result"><b>PT-1003</b>We’ve received your order.</div>
+</div></div>
+<p>These are static examples for design review. The customer example shows a successful lookup.</p>
+</section>
 <section id="m1">
 <small>01 · Import</small>
 <h2>Load the 12 orders</h2>
@@ -273,7 +529,7 @@
 <div class="node">Read JSON array</div>
 <div class="node">Check fields and dates</div>
 <div class="node">Normalize identity</div>
-<div class="node">Insert missing references</div>
+<div class="node">Assign UUIDs to new orders</div>
 </div>
 </figure>
 <figure>
@@ -308,7 +564,7 @@
 </div>
 </figure>
 <h3>Data model</h3>
-<p>SeedRow mirrors the ten supplied fields. Store normalized email, keep nullable neededBy, heldFrom and holdReason. No synthetic history. Reject malformed dates, invalid stages and duplicate keys within the file with a reference-specific error.</p>
+<p>SeedRow mirrors the ten supplied fields. Deduplicate by normalized reference. Generate a UUIDv4 only on insertion and preserve it on subsequent runs. Store normalized email, keep nullable neededBy, heldFrom and holdReason. No synthetic history. Reject malformed dates, invalid stages and duplicate keys within the file with a reference-specific error.</p>
 <div class="note">
 <b>Acceptance check</b>
 <p>Run twice. Expect 12 orders, zero invented events and no overwritten edits. Match PT-1003 after trimming and lowercasing. Keep PT-1007 and PT-1008. PT-1009 can resume despite its missing reason.</p>
@@ -378,13 +634,13 @@
 <div class="edge">derives</div>
 <div class="node">
 <b>ListRow</b>
-<span>stage · dueOn · flag</span>
+<span>id · reference · dueOn · flag</span>
 <code>label()</code>
 </div>
 </div>
 </figure>
 <h3>Data model</h3>
-<p>ListRow adds dueOn and flag to reference, service and stage. Flags are Late, At risk, On track or Delivered. Derive them at read time. No cached deadlines. Show an empty state with a reset control.</p>
+<p>Staff ListRow includes id, version, reference, service, stage, dueOn and flag. Show the reference and use id for requests. Flags are Late, At risk, On track or Delivered. Derive them at read time. No cached deadlines. Show an empty state with a reset control.</p>
 <h3>Expected results · 11 January 2027</h3>
 <div class="stats">
 <b>4 Late</b>
@@ -407,62 +663,62 @@
 <tr>
 <td data-label="Reference">PT-1001</td>
 <td data-label="Due date">2027-01-07</td>
-<td data-label="Expected flag">Late</td>
+<td data-label="Expected flag"><span class="pill late">Late</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1002</td>
 <td data-label="Due date">2027-01-11</td>
-<td data-label="Expected flag">At risk</td>
+<td data-label="Expected flag"><span class="pill risk">At risk</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1003</td>
 <td data-label="Due date">2027-01-12</td>
-<td data-label="Expected flag">At risk</td>
+<td data-label="Expected flag"><span class="pill risk">At risk</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1004</td>
 <td data-label="Due date">2027-01-18</td>
-<td data-label="Expected flag">On track</td>
+<td data-label="Expected flag"><span class="pill track">On track</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1005</td>
 <td data-label="Due date">2026-12-30</td>
-<td data-label="Expected flag">Delivered</td>
+<td data-label="Expected flag"><span class="pill delivered">Delivered</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1006</td>
 <td data-label="Due date">2027-01-15</td>
-<td data-label="Expected flag">On track</td>
+<td data-label="Expected flag"><span class="pill track">On track</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1007</td>
 <td data-label="Due date">2027-01-13</td>
-<td data-label="Expected flag">At risk</td>
+<td data-label="Expected flag"><span class="pill risk">At risk</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1008</td>
 <td data-label="Due date">2027-01-13</td>
-<td data-label="Expected flag">At risk</td>
+<td data-label="Expected flag"><span class="pill risk">At risk</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1009</td>
 <td data-label="Due date">2027-01-06</td>
-<td data-label="Expected flag">Late</td>
+<td data-label="Expected flag"><span class="pill late">Late</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1010</td>
 <td data-label="Due date">2027-01-08</td>
-<td data-label="Expected flag">Late</td>
+<td data-label="Expected flag"><span class="pill late">Late</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1011</td>
 <td data-label="Due date">2027-01-22</td>
-<td data-label="Expected flag">On track</td>
+<td data-label="Expected flag"><span class="pill track">On track</span></td>
 </tr>
 <tr>
 <td data-label="Reference">PT-1012</td>
 <td data-label="Due date">2027-01-08</td>
-<td data-label="Expected flag">Late</td>
+<td data-label="Expected flag"><span class="pill late">Late</span></td>
 </tr>
 </tbody>
 </table>
@@ -477,7 +733,7 @@
 <small>03 · Stage changes</small>
 <h2>Advance, hold or resume</h2>
 <p>The client sends an action and expected revision. The server loads the current state, validates the request and chooses the destination. Only show valid actions in the UI.</p>
-<p class="tools">React forms · POST /api/orders/[reference]/actions · SQLite · Prisma transaction</p>
+<p class="tools">React forms · POST /api/orders/[id]/actions · SQLite · Prisma transaction</p>
 <figure>
 <figcaption>Workflows</figcaption>
 <div class="flow lane">
@@ -506,7 +762,7 @@
 <figcaption>System design</figcaption>
 <div class="flow ">
 <div class="node">Validate actor and input</div>
-<div class="node">Check stage and version</div>
+<div class="node">Check UUID, stage and version</div>
 <div class="node">Save order and event</div>
 <div class="node">Commit or roll back both</div>
 </div>
@@ -537,13 +793,13 @@
 <div class="edge">updates 1</div>
 <div class="node">
 <b>Order</b>
-<span>stage · heldFrom</span>
+<span>id · stage · heldFrom</span>
 <code>apply(action)</code>
 </div>
 </div>
 </figure>
 <h3>Data model</h3>
-<p>Action carries advance, hold or resume, actor, expectedVersion and an optional reason. Reject blank names and unexpected destination fields. Increment version and set stageSince to the business date on every success.</p>
+<p>Use the order UUID from the path. Action carries advance, hold or resume, actor, expectedVersion and an optional reason. Reject blank names and unexpected destination fields. Increment version and set stageSince to the business date on every success.</p>
 <div class="box">
 <table>
 <thead>
@@ -572,11 +828,11 @@
 <tr>
 <td data-label="Action">Conflict</td>
 <td data-label="Valid starting point">Another request already changed this version</td>
-<td data-label="Result">Return 409 and reload. Check reference and version in the write itself. Require one affected row before inserting the event.</td>
+<td data-label="Result">Return 409 and reload. Check Order.id and version in the write itself. Require one affected row before inserting the event.</td>
 </tr>
 <tr>
 <td data-label="Action">Invalid input</td>
-<td data-label="Valid starting point">Malformed payload or missing name, unknown staff reference, illegal transition</td>
+<td data-label="Valid starting point">Malformed payload or missing name, unknown order UUID, illegal transition</td>
 <td data-label="Result">Use 400, 404 and 409 respectively. Return a useful staff error without writing.</td>
 </tr>
 </tbody>
@@ -591,7 +847,7 @@
 <small>04 · History</small>
 <h2>Explain every change</h2>
 <p>Display the previous and new stage, action, typed name and time in the operations detail view. Keep the reason on hold events so resuming does not erase the explanation.</p>
-<p class="tools">React detail panel · GET /api/orders/[reference]/history · SQLite · Prisma</p>
+<p class="tools">React detail panel · GET /api/orders/[id]/history · SQLite · Prisma</p>
 <figure>
 <figcaption>Workflows</figcaption>
 <div class="flow lane">
@@ -621,8 +877,8 @@
 <div class="flow ">
 <div class="node">Capture before and after</div>
 <div class="node">Append within change</div>
-<div class="node">Read by reference</div>
-<div class="node">Order by descending id</div>
+<div class="node">Read by orderId</div>
+<div class="node">Newest atUtc first</div>
 </div>
 </figure>
 <figure>
@@ -639,25 +895,25 @@
 <div class="flow classes">
 <div class="node">
 <b>Order</b>
-<span>reference · version</span>
+<span>id · reference · version</span>
 <code>apply(action)</code>
 </div>
 <div class="edge">1 has 0..*</div>
 <div class="node">
 <b>OrderEvent</b>
-<span>from · to · actor</span>
+<span>id · orderId · actor</span>
 <code>describeChange()</code>
 </div>
 <div class="edge">0..* read by</div>
 <div class="node">
 <b>HistoryPanel</b>
-<span>reference</span>
+<span>orderId</span>
 <code>render()</code>
 </div>
 </div>
 </figure>
 <h3>Data model</h3>
-<p>OrderEvent includes id, orderReference, action, fromStage, toStage, actor, atUtc and optional reason. Use an actual UTC timestamp for ordering context. A seeded order starts with an empty timeline.</p>
+<p>OrderEvent includes id, orderId, action, fromStage, toStage, actor, atUtc and optional reason. Sort by atUtc DESC, then id DESC for deterministic ties. UUIDv4 order alone has no chronological meaning. A seeded order starts with an empty timeline.</p>
 <div class="note">
 <b>Acceptance check</b>
 <p>Hold, resume and advance one order. Expect three events with the correct actors and original hold reason. Simulate a failed event insert and verify the order update rolls back.</p>
@@ -721,7 +977,7 @@
 <div class="edge">matches 0..1</div>
 <div class="node">
 <b>Order</b>
-<span>reference · stage</span>
+<span>id · reference · stage</span>
 <code>publicView()</code>
 </div>
 <div class="edge">produces 1 on match</div>
@@ -733,7 +989,7 @@
 </div>
 </figure>
 <h3>Data model</h3>
-<p>PublicStatus contains only reference and message. Omit names, email, reasons, heldFrom, internal flags, dates and event data. Use a POST body, no-store and no identity values in logs. Never send an operations row to this page.</p>
+<p>PublicStatus contains only reference and message. Omit internal IDs, names, email, reasons, heldFrom, internal flags, dates and event data. Use a POST body, no-store and no identity values in logs. Never send an operations row to this page.</p>
 <div class="box">
 <table>
 <thead>
@@ -858,7 +1114,7 @@
 <section id="delivery">
 <small>Delivery · 330 minutes</small>
 <h2>Timeline & checklist</h2>
-<p>Planning complete. No application code or test results yet. Start with 01. Submission deadline confirmed by the owner — 30 December 2026 at 2:00 PM IST. Suggested schedule for 30 December 2026 — start at 8:00 AM IST and submit by 1:30 PM IST, leaving 30 minutes for upload or form issues.</p>
+<p>Submission deadline confirmed by the owner — 30 December 2026 at 2:00 PM IST. Suggested schedule for 30 December 2026 — start at 8:00 AM IST and submit by 1:30 PM IST, leaving 30 minutes for upload or form issues.</p>
 <div class="box">
 <table>
 <thead>
@@ -873,8 +1129,8 @@
 <tr>
 <td data-label="Time (IST)">08:00–08:35</td>
 <td data-label="Budget">35 min</td>
-<td data-label="Milestone">01 · Foundation and import</td>
-<td data-label="Exit check">Scaffold app, migrate, seed twice and verify 12 rows. Record Prisma learning.</td>
+<td data-label="Milestone">01 + 01A · Foundation, import and IDs</td>
+<td data-label="Exit check">Include 01A. Verify the UUIDv4 upgrade and 12 stable IDs after two seeds. Record Prisma learning.</td>
 </tr>
 <tr>
 <td data-label="Time (IST)">08:35–09:15</td>
@@ -917,13 +1173,13 @@
 </div>
 <h3>Owner checklist</h3>
 <p>Check milestones after verifying the exit criteria. Checks stay in this browser when local storage is available. They are independent of agent progress notes.</p>
-<div class="note">
-<output>
+<div class="note checklist">
+<output aria-live="polite">
 </output>
-<progress max="7" value="0">
+<progress aria-label="Owner milestones" max="7" value="0">
 </progress>
 <label>
-<input type="checkbox" value="0"> 01 · Foundation and import</label>
+<input type="checkbox" value="0"> 01 + 01A · Foundation, import and IDs</label>
 <label>
 <input type="checkbox" value="1"> 02 · Dates and list</label>
 <label>
@@ -953,6 +1209,7 @@ const boxes = [...document.querySelectorAll('input')]
 function count(){
  const n = boxes.filter(b=>b.checked).length
  document.querySelector('progress').value=n
+ document.getElementById('total').textContent=n+' of '+boxes.length+' checked'
  document.querySelector('output').textContent=n+' of 7 milestones checked'
 }
 boxes.forEach(b=>{
@@ -962,9 +1219,19 @@ boxes.forEach(b=>{
 })
 count()
 const menu=[...document.querySelectorAll('nav a')]
+const toggle=document.getElementById('contents')
+function closeMenu(){toggle.setAttribute('aria-expanded','false')}
+toggle.onclick=()=>toggle.getAttribute('aria-expanded')==='true'?closeMenu():toggle.setAttribute('aria-expanded','true')
+menu.forEach(a=>a.addEventListener('click',closeMenu))
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){
+  closeMenu()
+  toggle.focus()
+ }
+})
 function highlight(){
  const active=menu.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<160).pop()||menu[0]
- menu.forEach(a=>a.classList.toggle('on',a===active))
+ menu.forEach(a=>a===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
 }
 addEventListener('scroll',highlight,{passive:true})
 highlight()

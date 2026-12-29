@@ -10,6 +10,8 @@
 
 ## 3. My Choices
 
+**Order identity (planned).** Customers use their order reference and email. Each order and history event will have its own internal UUIDv4. Events will link to the order ID so a reference correction can preserve the history. The importer will continue to identify existing orders by their unique reference.
+
 ## 4. Tech Stack
 
 ## 5. Part 2 Explanation
