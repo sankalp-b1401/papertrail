@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import styles from "./ops.module.css";
 
-type Props = { reference: string; announce: (text: string) => void };
+type Props = {
+  reference: string;
+  announce: (text: string) => void;
+  /** The visible reference, as a link or a heading. */
+  children: ReactNode;
+};
 
-export function CopyReference({ reference, announce }: Props) {
+export function CopyReference({ reference, announce, children }: Props) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,8 +40,8 @@ export function CopyReference({ reference, announce }: Props) {
 
   return (
     <div>
-      <span className={styles.reference}>
-        {reference}
+      <div className={styles.reference}>
+        {children}
         <button
           ref={buttonRef}
           type="button"
@@ -53,7 +58,7 @@ export function CopyReference({ reference, announce }: Props) {
             )}
           </svg>
         </button>
-      </span>
+      </div>
       {state === "manual" && (
         <div className={styles.manualCopy}>
           <label>

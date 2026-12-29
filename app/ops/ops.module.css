@@ -383,29 +383,89 @@
   background: var(--papertrail-mint);
 }
 
-.preview {
+.reference a { text-underline-offset: 0.2em; }
+
+.notice {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--papertrail-mint);
+  color: var(--papertrail-petrol);
+  font-weight: 600;
+}
+
+.notice[data-tone="problem"] {
+  background: var(--late-fill);
+  color: var(--late);
+}
+.notice[data-tone="unsure"] {
+  background: var(--at-risk-fill);
+  color: var(--at-risk);
+}
+
+.change { width: 29rem; }
+.change form { display: grid; gap: 1.25rem; margin: 0; }
+.change .notice { margin: 0; color: var(--late); }
+
+.changeHead, .changeStages, .changeActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.changeHead { justify-content: space-between; }
+.changeHead h2 { color: var(--papertrail-petrol); }
+
+.changeSummary {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--papertrail-ivory);
+}
+
+.changeSummary p { color: var(--ink); }
+.changeStages { flex-wrap: wrap; }
+.changeStages svg { color: var(--secondary); }
+.changeActions { justify-content: flex-end; gap: 1rem; }
+
+.field { display: grid; gap: 0.5rem; }
+.field label { font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; }
+
+.field input, .field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  background: white;
+}
+
+.field textarea { resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--late); }
+.field p { color: var(--late); font-size: 0.875rem; line-height: 1.25rem; }
+.change [aria-disabled="true"] { opacity: 0.72; cursor: default; }
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.orderTitle {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.5rem;
   align-items: center;
-  justify-content: space-between;
-  margin: 0.5rem 0;
-  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-  border: 1px dashed var(--papertrail-petrol);
-  border-radius: 8px;
-  background: var(--on-track-fill);
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.preview button {
-  margin-left: -0.5rem;
-}
-
-.previewHint {
-  display: block;
-  color: var(--secondary);
-  font-size: 0.8125rem;
-}
-
+.orderTitle h1 { font-variant-numeric: tabular-nums; }
 
 .stageButton svg { color: var(--secondary); }
 .stageButton[aria-expanded=true] svg { transform: rotate(180deg); }
@@ -478,9 +538,11 @@
     border: none;
     padding: 0;
   }
+  .change { padding: 1.25rem 1rem; }
+  .changeActions { flex-direction: column-reverse; gap: 0.5rem; }
   .table tbody td:last-child { grid-area: 1 / 2; justify-self: end; }
   .table tbody td:not(:last-child) { grid-column: 1 / -1; }
-  .service { padding-bottom: 0.875rem; color: var(--secondary); }
+  .table .service { padding-bottom: 0.875rem; color: var(--secondary); }
   .table tbody td[data-label=Stage], .table tbody .date {
     display: flex;
     justify-content: space-between;

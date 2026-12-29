@@ -89,11 +89,15 @@ test.each([
   "?stage=",
   "?flag=URGENT",
   "?stage=ON_HOLD&flag=ALL",
+  "?stage=ON_HOLD&stage=LOST",
+  "?stage=LOST&stage=ON_HOLD",
+  "?flag=LATE&flag=URGENT",
+  "?flag=URGENT&flag=LATE",
 ])("answers 400 to %s", async (query) => {
   const response = await get(query);
   expect(response.status).toBe(400);
   expect(await response.json()).toEqual({
-    error: expect.stringContaining("must be one of"),
+    error: expect.stringMatching(/must be (one of|given once)/),
   });
 });
 

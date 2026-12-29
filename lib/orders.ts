@@ -9,6 +9,9 @@ export const STAGES = [
 
 export const ON_HOLD = "ON_HOLD";
 
+/** An order can go on hold from any normal stage except Delivered. */
+export const HOLDABLE_STAGES = STAGES.slice(0, -1);
+
 /** Every value the stage column can hold. */
 export const STORED_STAGES = [...STAGES, ON_HOLD] as const;
 export type Stage = (typeof STORED_STAGES)[number];

@@ -1,11 +1,11 @@
 import { isCalendarDate } from "./calendar";
 import type { PrismaClient } from "./generated/prisma/client";
 import {
+  HOLDABLE_STAGES,
   normalizeEmail,
   normalizeReference,
   ON_HOLD,
   SERVICES,
-  STAGES,
   STORED_STAGES,
 } from "./orders";
 
@@ -22,8 +22,6 @@ export type SeedRow = {
   holdReason: string | null;
 };
 
-// An order can be put on hold from any normal stage except Delivered.
-const HOLDABLE_STAGES: readonly string[] = STAGES.slice(0, -1);
 
 function parseRow(input: unknown, position: number): SeedRow {
   if (typeof input !== "object" || input === null) {

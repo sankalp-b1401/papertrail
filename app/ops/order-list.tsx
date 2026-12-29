@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useRef, useState } from "react";
 import { FLAGS, type Flag } from "../../lib/calendar";
 import {
   FLAG_LABELS,
@@ -9,51 +10,33 @@ import {
   SERVICE_LABELS,
   STAGE_LABELS,
 } from "../../lib/labels";
-import type { Move } from "../../lib/moves";
 import type { OrderListResponse } from "../../lib/order-list";
 import { type Stage, STORED_STAGES } from "../../lib/orders";
 import { Icon } from "../ui-icon";
 import { CopyReference } from "./copy-reference";
 import styles from "./ops.module.css";
-import { StageCell } from "./stage-cell";
-
-type Loaded = { request: string; data: OrderListResponse | null };
+import { StageMenu } from "./stage-menu";
+import { useSavedData } from "./use-saved-data";
+import { useStageChange } from "./use-stage-change";
 
 export function OrderList() {
   const [stage, setStage] = useState<Stage | "">("");
   const [flag, setFlag] = useState<Flag | "">("");
-  const [attempt, setAttempt] = useState(0);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [today, setToday] = useState<string | null>(null);
-  // Unsaved previews by order id. They live only here and are never sent.
-  const [previews, setPreviews] = useState<Record<string, Move>>({});
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
   const resultsRef = useRef<HTMLElement>(null);
+  const summaryRef = useRef<HTMLSpanElement>(null);
 
   const query = new URLSearchParams();
   if (stage) query.set("stage", stage);
   // Keep all flags for this stage so each filter can show its count.
   const url = `/api/orders${query.size > 0 ? `?${query}` : ""}`;
-  const request = `${attempt} ${url}`;
-
-  useEffect(() => {
-    // Aborting on cleanup stops a slow, older answer replacing a newer one.
-    const controller = new AbortController();
-    async function load() {
-      let data: OrderListResponse | null = null;
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (response.ok) data = await response.json();
-      } catch {
-        // Shown as an error below, unless this request was replaced.
-      }
-      if (controller.signal.aborted) return;
-      setLoaded({ request, data });
-      if (data) setToday(data.today);
-    }
-    load();
-    return () => controller.abort();
-  }, [request, url]);
+  const { data, busy, failed, refresh } = useSavedData<OrderListResponse>(url);
+  const stageChange = useStageChange({ busy, refresh, fallbackFocus: summaryRef });
+  const rows = data?.orders;
+  const orders = flag ? rows?.filter((row) => row.flag === flag) : rows;
+  // Keep showing the date while another filter loads.
+  if (data && data.today !== today) setToday(data.today);
 
   const announce = useCallback((text: string) => {
     // A new id makes screen readers repeat a message that has not changed.
@@ -64,26 +47,17 @@ export function OrderList() {
     if (stage === nextStage && flag === nextFlag) return;
     setStage(nextStage);
     setFlag(nextFlag);
-    setPreviews({});
+    stageChange.clearNotice();
   }
 
-  function setPreview(orderId: string, move: Move | null) {
-    setPreviews(({ [orderId]: _previous, ...others }) =>
-      move ? { ...others, [orderId]: move } : others,
-    );
+  function refreshList() {
+    // After a failed read this is a retry, so a save confirmation stays.
+    if (!failed) stageChange.clearNotice();
+    refresh();
   }
 
-  // Anything loaded for other filters counts as still loading.
-  const current = loaded?.request === request ? loaded : null;
-  const rows = current?.data?.orders;
-  const orders = flag ? rows?.filter((row) => row.flag === flag) : rows;
-
-  function refresh() {
-    setPreviews({});
-    setAttempt((value) => value + 1);
-  }
   let summary = "Loading orders…";
-  if (current) summary = "Orders unavailable";
+  if (failed) summary = "Orders unavailable";
   if (orders) summary = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
 
   return (
@@ -113,6 +87,9 @@ export function OrderList() {
         ))}
       </div>
 
+      {stageChange.notice}
+      {stageChange.dialog}
+
       <div className={styles.panel}>
         <div className={styles.filters}>
           <label className={styles.select}>
@@ -138,9 +115,9 @@ export function OrderList() {
           >
             Clear filters
           </button>
-          <span role="status">{summary}</span>
-          <button type="button" className={styles.refresh} onClick={refresh}
-            disabled={!current} aria-label="Refresh orders" title="Refresh orders">
+          <span ref={summaryRef} role="status" tabIndex={-1}>{summary}</span>
+          <button type="button" className={styles.refresh} onClick={refreshList}
+            disabled={busy} aria-label="Refresh orders" title="Refresh orders">
             <Icon name="refresh" />
           </button>
         </div>
@@ -154,11 +131,11 @@ export function OrderList() {
           ref={resultsRef}
           tabIndex={-1}
           aria-label="Order list"
-          aria-busy={!current}
+          aria-busy={busy}
         >
-          {!current && <p className={styles.message}>Loading orders…</p>}
+          {busy && !orders && <p className={styles.message}>Loading orders…</p>}
 
-          {current && !orders && (
+          {failed && (
             <div className={`${styles.message} ${styles.error}`} role="alert">
               <p>We couldn’t load the orders. Check that the app is running, then try again.</p>
               <button
@@ -208,7 +185,9 @@ export function OrderList() {
                 {orders.map((order) => (
                   <tr key={order.id} role="row" data-tone={order.flag}>
                     <th role="rowheader" scope="row" data-label="Order reference">
-                      <CopyReference reference={order.reference} announce={announce} />
+                      <CopyReference reference={order.reference} announce={announce}>
+                        <Link href={`/ops/orders/${order.id}`}>{order.reference}</Link>
+                      </CopyReference>
                     </th>
                     <td role="cell" data-label="Service">
                       <span className={styles.service}>
@@ -216,11 +195,9 @@ export function OrderList() {
                       </span>
                     </td>
                     <td role="cell" data-label="Stage">
-                      <StageCell
+                      <StageMenu
                         order={order}
-                        preview={previews[order.id] ?? null}
-                        onPreview={(move) => setPreview(order.id, move)}
-                        announce={announce}
+                        onChoose={(move) => stageChange.choose(order, move)}
                       />
                     </td>
                     <td role="cell" data-label="Due date" className={styles.date}>

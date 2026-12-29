@@ -74,7 +74,11 @@ test.each([
   ["ISSUED", null, ["advance DELIVERED", "hold ON_HOLD"]],
   ["ON_HOLD", "DOCS_CHECKED", ["resume DOCS_CHECKED"]],
   ["ON_HOLD", null, []],
+  ["ON_HOLD", "DELIVERED", []],
+  ["ON_HOLD", "ON_HOLD", []],
+  ["ON_HOLD", "LOST", []],
   ["DELIVERED", null, []],
+  ["LOST", null, []],
 ] as const)("moves from %s (held from %s)", (stage, heldFrom, expected) => {
   expect(
     allowedMoves(stage, heldFrom).map((move) => `${move.action} ${move.toStage}`),
