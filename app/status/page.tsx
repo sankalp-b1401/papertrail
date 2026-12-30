@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CustomerShell } from "../customer-shell";
+import { TrackingHelp } from "../help-content";
 import { StatusLookup } from "./status-lookup";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function StatusPage() {
   return (
-    <CustomerShell>
+    <CustomerShell help={<TrackingHelp />}>
       <StatusLookup />
     </CustomerShell>
   );

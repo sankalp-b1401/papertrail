@@ -4,12 +4,12 @@ import styles from "./customer-shell.module.css";
 import { Help } from "./help";
 
 /** The frame around every page outside operations. */
-export function CustomerShell({ children }: { children: ReactNode }) {
+export function CustomerShell({ help, children }: { help: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
         <BrandLogo />
-        <Help />
+        <Help>{help}</Help>
       </header>
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>

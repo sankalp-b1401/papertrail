@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CustomerShell } from "./customer-shell";
+import { GeneralHelp } from "./help-content";
 import styles from "./home.module.css";
 import { Clipboard, PaperPlane } from "./illustrations";
 import ticket from "./ticket.module.css";
@@ -8,7 +9,7 @@ import { Icon, type IconName } from "./ui-icon";
 
 export default function HomePage() {
   return (
-    <CustomerShell>
+    <CustomerShell help={<GeneralHelp />}>
       <h1 className={styles.title}>Welcome to PaperTrail</h1>
       <div className={styles.choices}>
         <Choice
