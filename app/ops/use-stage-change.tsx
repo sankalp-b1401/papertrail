@@ -38,6 +38,8 @@ export function useStageChange({ busy, refresh, fallbackFocus }: Options) {
       setPending({ order, move });
     },
     clearNotice: () => setNotice(null),
+    /** Reads the saved data again. It never repeats a change. */
+    reload,
     notice: (
       <div aria-live="polite">
         {notice && (

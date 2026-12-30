@@ -129,6 +129,24 @@ describe("requests that cannot be checked", () => {
     expect(Object.keys(await response.json())).toEqual(["error"]);
   });
 
+  test.each<[string, Record<string, unknown>]>([
+    ["a staff field", { stage: "DELIVERED" }],
+    ["an order ID", { id: crypto.randomUUID() }],
+    ["an unknown field", { extra: true }],
+    ["an empty field", { note: null }],
+    ["a different spelling", { Email: "mei.tanaka@example.com" }],
+  ])("400 for %s, whether or not the pair matches", async (_name, extra) => {
+    const answers = await Promise.all(
+      ["mei.tanaka@example.com", "nobody@example.com"].map(async (email) => {
+        const response = await post({ reference: "PT-1003", email, ...extra });
+        return { status: response.status, text: await response.text() };
+      }),
+    );
+    expect(answers[0].status).toBe(400);
+    expect(Object.keys(JSON.parse(answers[0].text))).toEqual(["error"]);
+    expect(answers[1]).toEqual(answers[0]);
+  });
+
   test("500 without details, and the log does not name the customer", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     failure = new Error("failed for mei.tanaka@example.com PT-1003");

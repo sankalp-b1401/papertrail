@@ -24,6 +24,7 @@ export function OrderView({ id }: { id: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stageChange = useStageChange({
     busy: busy || history.busy,
+    // Always read both, or the stage and the latest history entry can disagree.
     refresh() {
       refresh();
       history.refresh();
@@ -89,7 +90,7 @@ export function OrderView({ id }: { id: string }) {
               type="button"
               className="button-primary"
               onClick={() => {
-                refresh();
+                stageChange.reload();
                 headingRef.current?.focus();
               }}
             >
@@ -167,7 +168,7 @@ export function OrderView({ id }: { id: string }) {
             events={history.data?.events}
             busy={history.busy}
             failed={history.failed}
-            onRetry={history.refresh}
+            onRetry={stageChange.reload}
           />
         </div>
       )}

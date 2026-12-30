@@ -5,9 +5,10 @@ import { respond } from "../respond";
 /** A POST, so the reference and email stay out of addresses and server logs. */
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
-  const { reference, email } = (body ?? {}) as Record<string, unknown>;
-  if (!isFilledIn(reference) || !isFilledIn(email)) {
-    return respond({ error: "Enter an order reference and an email address" }, 400);
+  const { reference, email, ...unexpected } = (body ?? {}) as Record<string, unknown>;
+  // Checked before the lookup, so this answer never depends on a real order.
+  if (!isFilledIn(reference) || !isFilledIn(email) || Object.keys(unexpected).length > 0) {
+    return respond({ error: "Send only an order reference and an email address" }, 400);
   }
 
   try {
