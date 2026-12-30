@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { type Read, readJson } from "./read-json";
 
-type Loaded<T> = { url: string; attempt: number; status: number; data: T | null };
+type Loaded<T> = Read<T> & { url: string; attempt: number };
 
 /**
  * Reads saved data and can read it again. While the same address is being
@@ -16,16 +17,8 @@ export function useSavedData<T>(url: string) {
     // Aborting on cleanup stops a slow, older answer replacing a newer one.
     const controller = new AbortController();
     async function load() {
-      let status = 0;
-      let data: T | null = null;
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        status = response.status;
-        if (response.ok) data = await response.json();
-      } catch {
-        // Reported through "failed" below, unless this request was replaced.
-      }
-      if (!controller.signal.aborted) setLoaded({ url, attempt, status, data });
+      const read = await readJson<T>(url, controller.signal);
+      if (!controller.signal.aborted) setLoaded({ url, attempt, ...read });
     }
     load();
     return () => controller.abort();
@@ -38,7 +31,6 @@ export function useSavedData<T>(url: string) {
     data: sameUrl?.data ?? null,
     busy,
     failed: !busy && !sameUrl?.data,
-    notFound: !busy && (sameUrl?.status === 404 || sameUrl?.status === 400),
     refresh,
   };
 }

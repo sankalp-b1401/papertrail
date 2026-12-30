@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { FLAG_LABELS, formatDate, SERVICE_LABELS, STAGE_LABELS } from "../../../../lib/labels";
 import type { OrderDetails } from "../../../../lib/order-details";
-import type { HistoryEvent } from "../../../../lib/order-history";
 import { ON_HOLD, STAGES } from "../../../../lib/orders";
 import { Icon } from "../../../ui-icon";
 import { CopyReference } from "../../copy-reference";
@@ -12,30 +11,27 @@ import { OrderHistory } from "./order-history";
 import detail from "./order.module.css";
 import styles from "../../ops.module.css";
 import { StageMenu } from "../../stage-menu";
-import { useSavedData } from "../../use-saved-data";
 import { useStageChange } from "../../use-stage-change";
+import { useOrder } from "./use-order";
 
 export function OrderView({ id }: { id: string }) {
-  const url = `/api/orders/${encodeURIComponent(id)}`;
-  const { data, busy, failed, notFound, refresh } = useSavedData<{ order: OrderDetails }>(url);
-  // Read separately, so a history problem never hides the order itself.
-  const history = useSavedData<{ events: HistoryEvent[] }>(`${url}/history`);
+  const { order: orderRead, history, inconsistent, busy, refresh } = useOrder(id);
   const [announcement, setAnnouncement] = useState({ id: 0, text: "" });
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const stageChange = useStageChange({
-    busy: busy || history.busy,
-    // Always read both, or the stage and the latest history entry can disagree.
-    refresh() {
-      refresh();
-      history.refresh();
-    },
-    fallbackFocus: headingRef,
-  });
+  const stageChange = useStageChange({ busy, refresh, fallbackFocus: headingRef });
   const announce = useCallback((text: string) => {
     // A new id makes screen readers repeat a message that has not changed.
     setAnnouncement(({ id: previous }) => ({ id: previous + 1, text }));
   }, []);
-  const order = data?.order;
+  const order = orderRead?.data?.order;
+  const notFound = orderRead?.status === 404 || orderRead?.status === 400;
+  const failed = orderRead !== null && !order && !notFound;
+
+  function retry() {
+    stageChange.reload();
+    // The button disappears when used.
+    headingRef.current?.focus();
+  }
 
   return (
     <>
@@ -52,9 +48,11 @@ export function OrderView({ id }: { id: string }) {
             <CopyReference reference={order.reference} announce={announce}>
               <h1 ref={headingRef} tabIndex={-1}>{order.reference}</h1>
             </CopyReference>
-            <span className={styles.badge} data-tone={order.flag}>
-              <Icon name={order.flag} size={15} />{FLAG_LABELS[order.flag]}
-            </span>
+            {!inconsistent && (
+              <span className={styles.badge} data-tone={order.flag}>
+                <Icon name={order.flag} size={15} />{FLAG_LABELS[order.flag]}
+              </span>
+            )}
           </div>
           <p className={detail.service}>
             <Icon name={order.service} size={19} /> {SERVICE_LABELS[order.service]}
@@ -70,7 +68,7 @@ export function OrderView({ id }: { id: string }) {
       {stageChange.notice}
       {stageChange.dialog}
 
-      {busy && !order && (
+      {!orderRead && (
         <div className={styles.panel}>
           <p className={styles.message} role="status">Loading order…</p>
         </div>
@@ -82,25 +80,31 @@ export function OrderView({ id }: { id: string }) {
           </p>
         </div>
       )}
-      {failed && !notFound && (
+      {failed && (
         <div className={styles.panel}>
           <div className={`${styles.message} ${styles.error}`} role="alert">
             <p>We couldn’t load this order. Check that the app is running, then try again.</p>
-            <button
-              type="button"
-              className="button-primary"
-              onClick={() => {
-                stageChange.reload();
-                headingRef.current?.focus();
-              }}
-            >
+            <button type="button" className="button-primary" onClick={retry}>
               Retry
             </button>
           </div>
         </div>
       )}
+      {inconsistent && (
+        <div className={styles.panel}>
+          <div className={styles.message} role="alert">
+            <p>
+              This order was updated while you were viewing it. Please refresh to see the
+              latest information.
+            </p>
+            <button type="button" className="button-primary" onClick={retry}>
+              Refresh
+            </button>
+          </div>
+        </div>
+      )}
 
-      {order && (
+      {order && !inconsistent && (
         <div className={detail.layout} aria-busy={busy}>
           <section className={detail.progress} aria-labelledby="stage-heading">
             <div className={detail.status}>
@@ -112,6 +116,7 @@ export function OrderView({ id }: { id: string }) {
               <StageMenu
                 order={order}
                 showActionLabel
+                disabled={busy}
                 onChoose={(move) => stageChange.choose(order, move)}
               />
             </div>
@@ -165,9 +170,9 @@ export function OrderView({ id }: { id: string }) {
 
           <OrderHistory
             orderId={order.id}
-            events={history.data?.events}
-            busy={history.busy}
-            failed={history.failed}
+            events={history?.data?.events}
+            busy={busy}
+            failed={history !== null && !history.data}
             onRetry={stageChange.reload}
           />
         </div>

@@ -11,6 +11,8 @@ type Props = {
   onChoose: (move: Move) => void;
   /** The detail page already displays the stage in its heading. */
   showActionLabel?: boolean;
+  /** Set while the saved stage is being checked. The button keeps its focus. */
+  disabled?: boolean;
 };
 
 function moveLabel({ action, toStage }: Move) {
@@ -20,7 +22,7 @@ function moveLabel({ action, toStage }: Move) {
 }
 
 /** Shows the saved stage and, unless it is final, a menu of allowed moves. */
-export function StageMenu({ order, onChoose, showActionLabel }: Props) {
+export function StageMenu({ order, onChoose, showActionLabel, disabled }: Props) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -87,11 +89,12 @@ export function StageMenu({ order, onChoose, showActionLabel }: Props) {
         aria-label={showActionLabel ? `Change stage for ${order.reference}` : `${label}, change stage for ${order.reference}`}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        aria-disabled={disabled}
+        onClick={() => setOpen(!open && !disabled)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
-            setOpen(true);
+            setOpen(!disabled);
           }
         }}
       >

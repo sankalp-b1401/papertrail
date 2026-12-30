@@ -10,6 +10,8 @@ export type OrderDetails = OrderListItem & {
   neededBy: string | null;
   stageSince: string;
   holdReason: string | null;
+  /** The number of the newest history event, or 0 if there is none. */
+  lastEventSequence: number;
 };
 
 export async function findOrderDetails(
@@ -26,6 +28,7 @@ export async function findOrderDetails(
       neededBy: true,
       stageSince: true,
       holdReason: true,
+      lastEventSequence: true,
     },
   });
   return (
@@ -37,6 +40,7 @@ export async function findOrderDetails(
       neededBy: row.neededBy,
       stageSince: row.stageSince,
       holdReason: row.holdReason,
+      lastEventSequence: row.lastEventSequence,
     }
   );
 }

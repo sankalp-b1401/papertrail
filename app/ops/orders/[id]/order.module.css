@@ -93,6 +93,13 @@
   background: var(--on-track-fill);
 }
 
+/* The delay avoids a flicker during quick reads. */
+.status [data-detail] button[aria-disabled=true] {
+  opacity: 0.72;
+  cursor: default;
+  transition: opacity 0s 300ms;
+}
+
 .status [role=menu] {
   top: calc(100% + 6px);
   left: auto;

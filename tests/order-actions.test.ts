@@ -301,7 +301,7 @@ describe("order details", () => {
     return GET(new Request(`http://localhost/api/orders/${id}`), context(id));
   }
 
-  test("returns the staff view without internal counters", async () => {
+  test("returns the staff view, exactly these fields", async () => {
     const { id } = await find(ON_HOLD_NO_REASON);
     const response = await get(id);
     expect(response.status).toBe(200);
@@ -322,6 +322,7 @@ describe("order details", () => {
         flag: "LATE",
         customerName: "Owen Clarke",
         email: "owen.clarke@example.com",
+        lastEventSequence: 0,
       },
     });
   });
