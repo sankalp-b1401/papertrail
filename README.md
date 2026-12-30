@@ -77,6 +77,25 @@ npm run dev
 - On hold comes later because nobody can move those orders yet.
 - Ties go to the earliest deadline, then the order received first.
 
+```mermaid
+flowchart TD
+    ready{"Ready to work on?"}
+    ready -- Yes --> today{"Deadline today?"}
+    ready -- No --> hold{"On hold?"}
+
+    today -- Yes --> p1["1. Due today"]
+    today -- No --> passed{"Deadline passed?"}
+    passed -- Yes --> p2["2. Overdue"]
+    passed -- No --> p3["3. Coming up"]
+
+    hold -- Yes --> p4["4. On hold"]
+    hold -- "No, delivered or rejected" --> p5["5. Closed"]
+
+    p1 & p2 & p3 & p4 & p5 --> tie{"Same deadline as another order in this group?"}
+    tie -- No --> earliest["Earliest deadline first"]
+    tie -- Yes --> received["Order received first"]
+```
+
 **Where it picks badly**
 
 - It doesn't know how much work is left. An order due today that only needs handing over ranks above one due tomorrow that still needs every step. The second one may then be late.
