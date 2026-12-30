@@ -9,10 +9,6 @@ import styles from "./ops.module.css";
 type Props = {
   order: OrderListItem;
   onChoose: (move: Move) => void;
-  /** The detail page already displays the stage in its heading. */
-  showActionLabel?: boolean;
-  /** Set while the saved stage is being checked. The button keeps its focus. */
-  disabled?: boolean;
 };
 
 function moveLabel({ action, toStage }: Move) {
@@ -22,7 +18,7 @@ function moveLabel({ action, toStage }: Move) {
 }
 
 /** Shows the saved stage and, unless it is final, a menu of allowed moves. */
-export function StageMenu({ order, onChoose, showActionLabel, disabled }: Props) {
+export function StageMenu({ order, onChoose }: Props) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -65,19 +61,11 @@ export function StageMenu({ order, onChoose, showActionLabel, disabled }: Props)
     onChoose(move);
   }
 
-  const badge = (
-    <span className={styles.stage} data-tone={order.stage}>
-      {label}
-    </span>
-  );
-  if (moves.length === 0) {
-    return showActionLabel ? null : <div className={styles.stageText}>{badge}</div>;
-  }
+  if (moves.length === 0) return <span>{label}</span>;
 
   return (
     <div
       className={styles.menuAnchor}
-      data-detail={showActionLabel}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
@@ -86,19 +74,18 @@ export function StageMenu({ order, onChoose, showActionLabel, disabled }: Props)
         ref={triggerRef}
         type="button"
         className={styles.stageButton}
-        aria-label={showActionLabel ? `Change stage for ${order.reference}` : `${label}, change stage for ${order.reference}`}
+        aria-label={`${label}, change stage for ${order.reference}`}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-disabled={disabled}
-        onClick={() => setOpen(!open && !disabled)}
+        onClick={() => setOpen(!open)}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
-            setOpen(!disabled);
+            setOpen(true);
           }
         }}
       >
-        {showActionLabel ? "Change stage" : badge}
+        {label}
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
           <path d="M5 8l5 5 5-5" />
         </svg>

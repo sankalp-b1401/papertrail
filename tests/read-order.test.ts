@@ -224,6 +224,8 @@ describe("with the real endpoints", () => {
         body: JSON.stringify({ reference: "PT-1003", email: "mei.tanaka@example.com" }),
       }),
     );
-    expect(Object.keys(await status.json()).sort()).toEqual(["message", "reference"]);
+    expect(Object.keys(await status.json()).sort()).toEqual([
+      "message", "reference", "service", "stage", "updatedOn",
+    ]);
   });
 });

@@ -1,0 +1,53 @@
+/*
+ * A paper ticket with two holes punched where it tears. The mask really removes
+ * the paper, so the page shows through. The shadow is on the wrapper because a
+ * mask would hide it, and as a filter it follows the holes.
+ *
+ * --tear is the length of the stub and --notch the radius of a hole.
+ */
+/* Clipping keeps the hole edges from widening the page. The shadow is added after it. */
+.shadow { overflow: clip; filter: drop-shadow(0 0.4375rem 0.53rem rgb(20 105 78 / 13%)); }
+
+.sheet {
+  --punch: transparent var(--notch), black calc(var(--notch) + 0.5px);
+  position: relative;
+  border: 1px solid var(--edge);
+  background: white;
+  mask:
+    radial-gradient(circle at 0 calc(var(--tear) + 1px), var(--punch)),
+    radial-gradient(circle at 100% calc(var(--tear) + 1px), var(--punch));
+  mask-composite: intersect;
+}
+
+/* The edge of each hole. The mask hides the half outside the ticket. */
+.sheet::before, .sheet::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--tear) - var(--notch) - 1px);
+  left: calc(var(--notch) * -1 - 2px);
+  width: calc(var(--notch) * 2 + 2px);
+  height: calc(var(--notch) * 2 + 2px);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sheet::after { right: calc(var(--notch) * -1 - 2px); left: auto; }
+
+/* On wide screens the stub is on the left, so the holes are at the top and bottom. */
+@media (min-width: 901px) {
+  .sheet[data-stub="left"] {
+    mask-image:
+      radial-gradient(circle at calc(var(--tear) + 1px) 0, var(--punch)),
+      radial-gradient(circle at calc(var(--tear) + 1px) 100%, var(--punch));
+  }
+
+  .sheet[data-stub="left"]::before, .sheet[data-stub="left"]::after {
+    top: calc(var(--notch) * -1 - 2px);
+    right: auto;
+    left: calc(var(--tear) - var(--notch) - 1px);
+  }
+
+  .sheet[data-stub="left"]::after { top: auto; bottom: calc(var(--notch) * -1 - 2px); }
+}

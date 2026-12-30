@@ -1,17 +1,18 @@
-.field { display: grid; gap: 0.5rem; }
-.field label { font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; }
+.field { display: grid; gap: 0.875rem; }
+.field label { font-size: 1.5rem; font-weight: 680; line-height: 1.625rem; }
 
 .field input, .field textarea {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--outline);
-  border-radius: 8px;
+  min-height: max(3.1875rem, 44px);
+  padding: 0.5rem 1.1875rem;
+  border: 1px solid var(--field-edge);
+  border-radius: 0.5625rem;
   background: white;
+  font-size: max(1.5312rem, 16px);
 }
 
-.field textarea { resize: vertical; }
-.field [aria-invalid="true"] { border-color: var(--late); }
+.field textarea { display: block; height: 6.1875rem; min-height: 6.1875rem; line-height: 1.9375rem; resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--error); }
 
 /* An error message. "div" outranks the paragraph color set by dialogs. */
-div.field p { color: var(--late); font-size: 0.875rem; line-height: 1.25rem; }
+div.field p { color: var(--error); font-size: 1.375rem; line-height: 1.75rem; }

@@ -1,111 +1,65 @@
 .history {
-  grid-column: 1 / -1;
-  padding: 1.5rem;
-  border: 1px solid var(--separator);
-  border-radius: 16px;
+  padding: 1rem 1.75rem 1.125rem;
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
   background: white;
   box-shadow: var(--shadow);
 }
 
-/* "section" outranks the page rule that removes heading margins. */
-section.history h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin-bottom: 1.25rem;
-  color: var(--papertrail-petrol);
-}
-
-.history strong { font-weight: 600; }
-.quiet { font-size: 0.875rem; line-height: 1.25rem; color: var(--secondary); }
-.failed { color: var(--late); }
+.history h2 { outline: none; }
+.quiet, .failed { margin-top: 1rem; color: var(--muted); }
+.failed { color: var(--error); }
 .failed button { margin-top: 1rem; }
-
-.timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+.timeline { max-height: 32rem; margin: 1rem 0 0; padding: 0 0.5rem 0 0; overflow: auto; list-style: none; scrollbar-width: thin; scrollbar-color: #a9c4bd transparent; }
 
 .timeline li {
   position: relative;
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 14rem);
-  column-gap: 1rem;
-  padding-bottom: 1.75rem;
+  grid-template-columns: 2.125rem minmax(0, 1fr);
+  gap: 1.125rem;
   overflow-wrap: anywhere;
 }
-
-.timeline li:last-child { padding-bottom: 0; }
 
 /* Joins each marker to the one below it. */
 .timeline li:not(:last-child)::before {
   content: "";
   position: absolute;
-  top: 2.25rem;
-  bottom: 0.25rem;
-  left: calc(1rem - 1px);
-  width: 2px;
-  background: var(--separator);
+  top: 2.125rem;
+  bottom: 0;
+  left: 0.9375rem;
+  width: 0.25rem;
+  background: var(--timeline);
 }
 
 .marker {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 0.125rem solid var(--timeline-ring);
   border-radius: 50%;
-  background: var(--on-track-fill);
-  color: var(--papertrail-petrol);
+  color: #06503d;
 }
 
-.marker[data-action="advance"] { background: var(--papertrail-mint); }
-.marker[data-action="hold"] { background: var(--on-hold-fill); color: var(--on-hold); }
-
-.change { padding-top: 0.25rem; }
-
-.stages {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 0.375rem;
-  margin-top: 0.125rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: var(--secondary);
-}
-
-.reason {
+.timeline li[data-action="hold"] .marker { border-color: #c47d12; background: #fff7e8; color: #b06a08; }
+.timeline strong { font-size: 1.5rem; font-weight: 560; line-height: 2.125rem; }
+.timeline p { margin-top: 0.25rem; color: var(--muted); font-size: 1.3125rem; line-height: 1.75rem; }
+.headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.125rem; }
+.headline span { color: var(--muted); font-size: 1.3125rem; line-height: 1.75rem; }
+.timeline .stages { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; color: var(--ink); }
+.stages svg { color: var(--muted); }
+.timeline .reason {
   width: fit-content;
-  max-width: 100%;
-  margin-top: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  background: var(--on-hold-fill);
-  color: var(--on-hold);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  margin-top: 0.625rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 0.5rem;
+  background: rgb(240 160 30 / 14%);
+  color: #713700;
+  white-space: pre-line;
 }
+.timeline li:not(:last-child) > div { padding-bottom: 2rem; }
 
-.reason p { margin-top: 0.125rem; white-space: pre-line; }
-
-.who {
-  padding-top: 0.25rem;
-  text-align: right;
-  font-size: 0.875rem;
-  line-height: 1.5rem;
-}
-
-.who time {
-  display: block;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  color: var(--secondary);
-}
-
-@media (max-width: 767px) {
-  .history { padding: 1.25rem; }
-  .timeline li { grid-template-columns: 2rem minmax(0, 1fr); }
-  .who { grid-column: 2; padding-top: 0.5rem; text-align: left; }
+@media (min-width: 941px) and (min-height: 580px) {
+  .history { display: flex; flex-direction: column; min-height: 0; }
+  .timeline { flex: 1; min-height: 0; max-height: none; }
 }

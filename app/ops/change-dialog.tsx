@@ -1,10 +1,11 @@
 "use client";
 
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { SERVICE_LABELS, STAGE_LABELS } from "../../lib/labels";
+import { STAGE_LABELS } from "../../lib/labels";
 import type { Move } from "../../lib/moves";
 import type { OrderListItem } from "../../lib/order-list";
 import fields from "../field.module.css";
+import { SERVICE_TITLES } from "../format";
 import { Icon } from "../ui-icon";
 import styles from "./ops.module.css";
 
@@ -151,23 +152,23 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
             aria-disabled={saving}
             onClick={dismiss}
           >
-            <Icon name="close" />
+            <Icon name="close" size={36} weight={1.9} />
           </button>
         </div>
         <div id="change-summary" className={styles.changeSummary}>
-          <p>
-            <strong>{order.reference}</strong> · {SERVICE_LABELS[order.service]}
-          </p>
-          <p className={styles.changeStages}>
-            {STAGE_LABELS[order.stage]}
-            <Icon name="arrow" size={18} />
-            <span className="visually-hidden">to</span>
-            <strong>{STAGE_LABELS[move.toStage]}</strong>
-          </p>
+          <p>{order.reference} · {SERVICE_TITLES[order.service]}</p>
+          {!holding && (
+            <p className={styles.changeStages}>
+              {STAGE_LABELS[order.stage]}
+              <Icon name="arrow" size={26} />
+              <span className="visually-hidden">to</span>
+              <strong>{STAGE_LABELS[move.toStage]}</strong>
+            </p>
+          )}
         </div>
 
         <div className={fields.field}>
-          <label htmlFor="change-actor">Your name (required)</label>
+          <label htmlFor="change-actor">Your name</label>
           <input
             ref={actorRef}
             id="change-actor"
@@ -181,7 +182,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
         </div>
         {holding && (
           <div className={fields.field}>
-            <label htmlFor="change-reason">Reason for hold (required)</label>
+            <label htmlFor="change-reason">Reason for hold</label>
             <textarea
               ref={reasonRef}
               id="change-reason"
@@ -189,9 +190,12 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
               required
               readOnly={saving}
               aria-invalid={Boolean(errors.reason)}
-              aria-describedby={errors.reason && "change-reason-error"}
+              aria-describedby={errors.reason ? "change-reason-error change-reason-hint" : "change-reason-hint"}
             />
             {errors.reason && <p id="change-reason-error">{errors.reason}</p>}
+            <span id="change-reason-hint" className={styles.hint}>
+              <Icon name="eye" size={34} weight={1.6} /> Only your team will see this. Customers aren’t told about holds.
+            </span>
           </div>
         )}
 
@@ -203,7 +207,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
         <div className={styles.changeActions}>
           <button
             type="button"
-            className="button-text"
+            className="button-secondary"
             aria-disabled={saving}
             onClick={dismiss}
           >

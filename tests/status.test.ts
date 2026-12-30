@@ -55,25 +55,24 @@ async function look(reference: string, email: string) {
 describe("a matching reference and email", () => {
   // toEqual on the whole body also proves that nothing else is sent.
   test.each([
-    ["PT-1003", "mei.tanaka@example.com", "We’ve received your order."],
-    ["PT-1002", "daniel.okoro@example.com", "We’ve checked your documents."],
-    ["PT-1001", "asha.menon@example.com", "We’ve submitted your application."],
-    ["PT-1010", "elif.kaya@example.com", "Your document has been issued."],
-    ["PT-1005", "sara.haddad@example.com", "Your document has been delivered."],
-    ["PT-1004", "lucas.pereira@example.com", "Your order is on hold. Please contact support for details."],
-  ])("%s gives only the reference and a message", async (reference, email, message) => {
+    ["PT-1003", "mei.tanaka@example.com", "FINGERPRINT", "RECEIVED", "2027-01-07", "We’ve received your order."],
+    ["PT-1002", "daniel.okoro@example.com", "APOSTILLE", "DOCS_CHECKED", "2027-01-04", "We’ve checked your documents."],
+    ["PT-1001", "asha.menon@example.com", "POLICE_CERT", "SUBMITTED", "2026-12-30", "We’ve submitted your application."],
+    ["PT-1010", "elif.kaya@example.com", "APOSTILLE", "ISSUED", "2027-01-08", "Your document has been issued."],
+    ["PT-1005", "sara.haddad@example.com", "APOSTILLE", "DELIVERED", "2027-01-05", "Your document has been delivered."],
+    // Both are on hold. The customer sees the stage they were held at.
+    ["PT-1004", "lucas.pereira@example.com", "POLICE_CERT", "RECEIVED", "2027-01-06", "We’ve received your order."],
+    ["PT-1009", "owen.clarke@example.com", "POLICE_CERT", "DOCS_CHECKED", "2026-12-29", "We’ve checked your documents."],
+  ])("%s gives only the public fields", async (reference, email, service, stage, updatedOn, message) => {
     const response = await post({ reference, email });
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(await response.json()).toEqual({ reference, message });
+    expect(await response.json()).toEqual({ reference, service, stage, updatedOn, message });
   });
 
   test("ignores capitals and spaces around either value", async () => {
     const response = await post({ reference: " pt-1003 ", email: " Mei.Tanaka@Example.COM " });
-    expect(await response.json()).toEqual({
-      reference: "PT-1003",
-      message: "We’ve received your order.",
-    });
+    expect(await response.json()).toMatchObject({ reference: "PT-1003", stage: "RECEIVED" });
   });
 
   test("finds each order of a customer who has two", async () => {
@@ -82,17 +81,22 @@ describe("a matching reference and email", () => {
     }
   });
 
-  test("follows staff changes without the staff name or reason", async () => {
+  test("a hold made by staff is never mentioned", async () => {
     const { id } = await testDb.db.order.findUniqueOrThrow({ where: { reference: "PT-1003" } });
     const change = { actor: "Ravi", today: "2027-01-11" };
     await performAction(testDb.db, id, { action: "hold", actor: change.actor, expectedVersion: 0, reason: "Fee unpaid" }, change.today);
     const held = await look("PT-1003", "mei.tanaka@example.com");
     expect(JSON.parse(held.text)).toEqual({
       reference: "PT-1003",
-      message: "Your order is on hold. Please contact support for details.",
+      service: "FINGERPRINT",
+      stage: "RECEIVED",
+      updatedOn: "2027-01-11",
+      message: "We’ve received your order.",
     });
+    expect(held.text).not.toMatch(/hold|held|Ravi|Fee unpaid/i);
     await performAction(testDb.db, id, { action: "resume", actor: change.actor, expectedVersion: 1, reason: null }, change.today);
-    expect((await look("PT-1003", "mei.tanaka@example.com")).text).toContain("We’ve received");
+    // Resuming on the same day changes nothing that the customer can see.
+    expect(await look("PT-1003", "mei.tanaka@example.com")).toEqual(held);
   });
 });
 

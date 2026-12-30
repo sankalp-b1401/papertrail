@@ -1,20 +1,55 @@
 @import "../public/brand/papertrail.css";
 
+/*
+ * The approved screens are 1536 x 1024. One rem is 16 design pixels at that size,
+ * and the whole page scales down with the window. The limits are percentages, so
+ * browser zoom and the reader's own text size still work.
+ */
+html {
+  font-size: clamp(68.75%, min(1.0417vw, 1.5625vh), 100%);
+}
+
 :root {
-  --pressed: #00352f;
+  --font: var(--font-text), system-ui, "Segoe UI", sans-serif;
+
+  --primary: #015e4f;
+  --primary-deep: #014e44;
+  --pressed: #003c34;
+  --heading: #003b33;
+  --brand-ink: #08513f;
+
+  --ink: #08080d;
+  --muted: #4a4b5b;
+  --muted-green: #53686a;
   --surface: #ffffff;
-  --ink: #183936;
-  --secondary: #486660;
-  --outline: #67847d;
-  --separator: #d8e1dd;
-  --late: #922e28;
-  --late-fill: #fce6e2;
-  --at-risk: #714500;
-  --at-risk-fill: #ffecc2;
-  --on-track-fill: #dbf6e8;
-  --on-hold: #434765;
-  --on-hold-fill: #ececf6;
-  --shadow: 0 1px 2px rgb(24 57 54 / 8%), 0 4px 16px rgb(24 57 54 / 6%);
+  --page: #f3fefb;
+  --page-staff: #edfefc;
+  --edge: #a3b9bd;
+  --field-edge: #68787d;
+  --separator: #cdd3da;
+  --dash: #4f5d62;
+
+  --mint: #d2fae3;
+  --mint-paper: #cff7df;
+  --cream-paper: #fcf0dc;
+  --live: #05cb30;
+  --live-halo: #d5f9dd;
+  --timeline: #a5efc3;
+  --timeline-ring: #1fa865;
+  --track: #bcc4d1;
+
+  --amber: #fff0d5;
+  --amber-text: #7a3b00;
+  --amber-ink: #4a2300;
+  --amber-solid: #d08300;
+  --amber-soft: #ffe2a8;
+
+  --late: #c4070a;
+  --late-fill: #fddede;
+  --error: #a8301c;
+  --error-fill: #feece2;
+
+  --shadow: 0 0.4375rem 1.0625rem rgb(20 105 78 / 13%);
 }
 
 *,
@@ -25,28 +60,31 @@
 
 body {
   margin: 0;
-  background: var(--papertrail-ivory);
+  background: var(--page);
   color: var(--ink);
-  font: 400 1rem/1.5rem system-ui, "Segoe UI", sans-serif;
+  font: 440 1.5625rem/1.35 var(--font);
 }
 
-h1 {
-  margin: 0;
-  color: var(--papertrail-petrol);
-  font: 800 2rem/2.5rem "Figtree", system-ui, "Segoe UI", sans-serif;
-}
-
+h1,
+h2,
+h3,
 p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-weight: 750;
+  letter-spacing: -0.012em;
+}
+
 a {
-  color: var(--papertrail-petrol);
+  color: inherit;
 }
 
 img {
   display: block;
-  height: auto;
 }
 
 button,
@@ -54,19 +92,36 @@ select,
 input,
 textarea {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 
 :focus-visible {
-  outline: 3px solid var(--papertrail-petrol);
+  outline: 3px solid var(--primary);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--surface);
 }
 
-.page {
-  max-width: 75rem;
-  margin: 0 auto;
-  padding: 2rem 1.5rem;
+/* The faint dot grid behind every page. */
+.dots {
+  background-image: radial-gradient(circle, rgb(69 179 189 / 30%) 0 1.1px, transparent 1.6px);
+  background-size: max(2.075rem, 28px) max(2.075rem, 28px);
+  background-position: 0.1875rem 0.3125rem;
+}
+
+/* Fine paper grain over the illustration panels. */
+.paper {
+  position: relative;
+  isolation: isolate;
+}
+
+.paper::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: url("/textures/paper-grain.svg") 50% 50% / 56rem 56rem;
+  pointer-events: none;
 }
 
 .visually-hidden {
@@ -79,18 +134,27 @@ textarea {
   white-space: nowrap;
 }
 
-.button-primary {
-  display: inline-grid;
-  place-items: center;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.5rem;
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.125rem;
+  min-height: max(3.625rem, 44px);
+  padding: 0.5rem 1.875rem;
   border: 0;
-  border-radius: 8px;
-  background: var(--papertrail-petrol);
-  color: var(--papertrail-ivory);
-  font-weight: 600;
+  border-radius: 0.6875rem;
+  font-size: 1.5938rem;
+  font-weight: 640;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
+}
+
+.button-primary {
+  background: var(--primary);
+  color: white;
 }
 
 .button-primary:hover,
@@ -98,13 +162,29 @@ textarea {
   background: var(--pressed);
 }
 
+.button-secondary {
+  border: 1px solid #6f7f88;
+  background: white;
+  color: var(--ink);
+}
+
+.button-secondary:hover {
+  background: var(--mint);
+}
+
+.button-primary[aria-disabled="true"],
+.button-secondary[aria-disabled="true"] {
+  opacity: 0.72;
+  cursor: default;
+}
+
 .button-text {
-  min-height: 2.75rem;
+  min-height: 44px;
   padding: 0 0.5rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0.5rem;
   background: none;
-  color: var(--papertrail-petrol);
+  color: var(--brand-ink);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -112,20 +192,5 @@ textarea {
 }
 
 .button-text:hover {
-  background: var(--on-track-fill);
-}
-
-@media (max-width: 767px) {
-  h1 {
-    font-size: 1.75rem;
-    line-height: 2.25rem;
-  }
-
-  .page {
-    padding: 1rem;
-  }
-
-  .button-primary {
-    width: 100%;
-  }
+  background: var(--mint);
 }

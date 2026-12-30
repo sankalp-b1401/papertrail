@@ -1,0 +1,99 @@
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.6875rem;
+  line-height: 1.875rem;
+}
+
+.steps li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Joins each step to the next one, behind the markers. */
+.steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1.4688rem;
+  left: 50%;
+  width: 100%;
+  height: 0.3125rem;
+  background: var(--track);
+}
+
+.steps li[data-state="done"]::after { background: var(--brand-ink); }
+
+.marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.marker::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.1875rem;
+  border: 0.2188rem solid #454556;
+  border-radius: 50%;
+  background: white;
+}
+
+.label { max-width: 10rem; }
+.steps [data-state="done"] { color: var(--brand-ink); }
+.steps [data-state="current"] { color: #06402f; font-weight: 700; }
+.steps [data-state="done"] .marker { color: white; }
+.steps [data-state="done"] .marker::before { inset: 0.0625rem; border: 0; background: #03624b; }
+
+.steps [data-state="current"] .marker::before {
+  inset: 0;
+  border-color: #0fd136;
+  background: radial-gradient(circle, var(--live) 0.8438rem, white 0.9062rem);
+  box-shadow: 0 0 0 0.75rem rgb(178 245 193 / 48%);
+}
+
+.steps [data-state="paused"] { color: #06402f; font-weight: 700; }
+.steps [data-state="paused"] .marker { color: #a55d00; }
+.steps [data-state="paused"] .marker::before {
+  inset: 0;
+  border: 0;
+  background: var(--amber-soft);
+  box-shadow: 0 0 0 0.4375rem #ffeecb;
+}
+
+.steps[data-variant="staff"] { zoom: 0.85; }
+.steps[data-variant="staff"] .label { max-width: 20rem; }
+.steps[data-variant="customer"] { zoom: 0.92; }
+.steps[data-variant="customer"] li:not([data-state="done"])::after { background: #c6ced4; }
+
+@media (max-width: 1100px) {
+  .steps { font-size: 1.4375rem; line-height: 1.75rem; }
+}
+
+@media (max-width: 560px) {
+  .steps { grid-template-columns: 1fr; gap: 1.375rem; }
+  .steps { font-size: 1.625rem; }
+  .steps li { flex-direction: row; gap: 1.5rem; text-align: left; }
+  .label { max-width: none; }
+  .steps li:not(:last-child)::after { top: 1.625rem; left: 1.4688rem; width: 0.3125rem; height: calc(100% + 1.375rem); }
+}
+
+/* The customer's line runs from edge to edge, with the end labels inside it. */
+@media (min-width: 561px) {
+  .steps[data-variant="customer"] { display: flex; }
+  .steps[data-variant="customer"] li { flex: 1; align-items: flex-start; min-width: 0; }
+  .steps[data-variant="customer"] li:last-child { flex: none; align-items: flex-end; width: 3.25rem; }
+  .steps[data-variant="customer"] li:not(:last-child)::after { left: 1.625rem; }
+  .steps[data-variant="customer"] li:not(:first-child, :last-child) .label { translate: calc(1.625rem - 50%); }
+}

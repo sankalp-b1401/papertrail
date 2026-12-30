@@ -1,27 +1,27 @@
 "use client";
 
 import { useRef } from "react";
-import { formatDateTime, STAGE_LABELS } from "../../../../lib/labels";
+import { STAGE_LABELS } from "../../../../lib/labels";
 import type { HistoryEvent } from "../../../../lib/order-history";
-import { Icon } from "../../../ui-icon";
+import { formatEventTime, formatShortDate } from "../../../format";
+import { Icon, type IconName } from "../../../ui-icon";
 import styles from "./order-history.module.css";
 
 type Props = {
   orderId: string;
+  receivedOn: string;
   events: HistoryEvent[] | undefined;
   busy: boolean;
   failed: boolean;
   onRetry: () => void;
 };
 
-export function OrderHistory({ orderId, events, busy, failed, onRetry }: Props) {
+export function OrderHistory({ orderId, receivedOn, events, busy, failed, onRetry }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <section className={styles.history} aria-labelledby="history-heading" aria-busy={busy}>
-      <h2 id="history-heading" ref={headingRef} tabIndex={-1}>
-        <Icon name="history" /> Order history
-      </h2>
+      <h2 id="history-heading" ref={headingRef} tabIndex={-1}>Order history</h2>
 
       {busy && !events && <p className={styles.quiet} role="status">Loading history…</p>}
 
@@ -42,43 +42,45 @@ export function OrderHistory({ orderId, events, busy, failed, onRetry }: Props) 
         </div>
       )}
 
-      {events?.length === 0 && (
-        <>
-          <strong>This order hasn’t been updated yet</strong>
-          <p className={styles.quiet}>
-            Each stage change made in PaperTrail is listed here, with who made it and when.
-          </p>
-        </>
-      )}
-
-      {events && events.length > 0 && (
-        <ol className={styles.timeline} reversed>
-          {events.map((event) => (
-            <li key={`${orderId}-${event.sequence}`}>
-              <span className={styles.marker} data-action={event.action} aria-hidden="true">
-                <Icon name={iconFor(event)} size={17} />
-              </span>
-              <div className={styles.change}>
-                <strong>{titleFor(event)}</strong>
-                <p className={styles.stages}>
-                  {STAGE_LABELS[event.fromStage]}
-                  <Icon name="arrow" size={16} />
-                  <span className="visually-hidden">to</span>
-                  {STAGE_LABELS[event.toStage]}
-                </p>
-                {event.reason && (
-                  <div className={styles.reason}>
-                    <strong>Reason for hold</strong>
-                    <p>{event.reason}</p>
+      {events && (
+        <ol className={styles.timeline} reversed tabIndex={0} aria-labelledby="history-heading">
+          {events.map((event) => {
+            const icon = iconFor(event);
+            return (
+              <li key={`${orderId}-${event.sequence}`} data-action={event.action}>
+                <span className={styles.marker} aria-hidden="true">
+                  <Icon name={icon} size={22} weight={icon === "pause" ? 4 : 1.9} />
+                </span>
+                <div>
+                  <div className={styles.headline}>
+                    <strong>{titleFor(event)}</strong>
+                    <span>
+                      {event.actor} · <time dateTime={event.atUtc}>{formatEventTime(event.atUtc)}</time>
+                    </span>
                   </div>
-                )}
+                  <p className={styles.stages}>
+                    {STAGE_LABELS[event.fromStage]}
+                    <Icon name="arrow" size={18} />
+                    <span className="visually-hidden">to</span>
+                    {STAGE_LABELS[event.toStage]}
+                  </p>
+                  {event.reason && <p className={styles.reason}>Reason: {event.reason}</p>}
+                </div>
+              </li>
+            );
+          })}
+          {/* Built from the received date. There is no saved event, so no time is known. */}
+          <li>
+            <span className={styles.marker} aria-hidden="true">
+              <Icon name="inbox" size={21} weight={2} />
+            </span>
+            <div>
+              <div className={styles.headline}>
+                <strong>Received</strong>
+                <span>System · <time dateTime={receivedOn}>{formatShortDate(receivedOn)}</time></span>
               </div>
-              <div className={styles.who}>
-                <p>By <strong>{event.actor}</strong></p>
-                <time dateTime={event.atUtc}>{formatDateTime(event.atUtc)}</time>
-              </div>
-            </li>
-          ))}
+            </div>
+          </li>
         </ol>
       )}
     </section>
@@ -87,12 +89,14 @@ export function OrderHistory({ orderId, events, busy, failed, onRetry }: Props) 
 
 function titleFor({ action, toStage }: HistoryEvent) {
   if (action === "hold") return "Put on hold";
-  if (action === "resume") return "Resumed";
+  if (action === "resume") return `Resumed to ${STAGE_LABELS[toStage]}`;
   return `Moved to ${STAGE_LABELS[toStage]}`;
 }
 
-function iconFor({ action, toStage }: HistoryEvent) {
+function iconFor({ action, toStage }: HistoryEvent): IconName {
   if (action === "hold") return "pause";
   if (action === "resume") return "play";
+  if (toStage === "SUBMITTED") return "document";
+  if (toStage === "ISSUED") return "POLICE_CERT";
   return toStage === "DELIVERED" ? "DELIVERED" : "check";
 }

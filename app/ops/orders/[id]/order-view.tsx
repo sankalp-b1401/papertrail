@@ -2,17 +2,32 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { FLAG_LABELS, formatDate, SERVICE_LABELS, STAGE_LABELS } from "../../../../lib/labels";
-import type { OrderDetails } from "../../../../lib/order-details";
-import { ON_HOLD, STAGES } from "../../../../lib/orders";
+import { FLAG_LABELS, formatDate, STAGE_LABELS } from "../../../../lib/labels";
+import { allowedMoves, type Move } from "../../../../lib/moves";
+import { ON_HOLD, type Stage } from "../../../../lib/orders";
+import { formatShortDate, SERVICE_TITLES } from "../../../format";
+import { ProgressSteps } from "../../../progress-steps";
 import { Icon } from "../../../ui-icon";
 import { CopyReference } from "../../copy-reference";
-import { OrderHistory } from "./order-history";
-import detail from "./order.module.css";
 import styles from "../../ops.module.css";
-import { StageMenu } from "../../stage-menu";
 import { useStageChange } from "../../use-stage-change";
+import { OrderHistory } from "./order-history";
+import { OrderPager } from "./order-pager";
+import detail from "./order.module.css";
 import { useOrder } from "./use-order";
+
+const ADVANCE_LABELS: Partial<Record<Stage, string>> = {
+  DOCS_CHECKED: "Mark as checked",
+  SUBMITTED: "Mark as submitted",
+  ISSUED: "Mark as issued",
+  DELIVERED: "Mark as delivered",
+};
+
+function moveLabel({ action, toStage }: Move) {
+  if (action === "hold") return "Put on hold";
+  if (action === "resume") return "Resume order";
+  return ADVANCE_LABELS[toStage] ?? STAGE_LABELS[toStage];
+}
 
 export function OrderView({ id }: { id: string }) {
   const { order: orderRead, history, inconsistent, busy, refresh } = useOrder(id);
@@ -26,6 +41,9 @@ export function OrderView({ id }: { id: string }) {
   const order = orderRead?.data?.order;
   const notFound = orderRead?.status === 404 || orderRead?.status === 400;
   const failed = orderRead !== null && !order && !notFound;
+  // The main action comes last, on the right.
+  const moves = order && !inconsistent ? allowedMoves(order.stage, order.heldFrom).reverse() : [];
+  const held = order?.stage === ON_HOLD;
 
   function retry() {
     stageChange.reload();
@@ -34,38 +52,49 @@ export function OrderView({ id }: { id: string }) {
   }
 
   return (
-    <>
-      <Link href="/ops" className={styles.back}>
-        <Icon name="back" size={18} /> All orders
-      </Link>
-      <span className="visually-hidden" aria-live="polite">
-        <span key={announcement.id}>{announcement.text}</span>
-      </span>
-
-      {order ? (
-        <div className={detail.identity}>
-          <div className={styles.orderTitle}>
+    <div className={detail.page}>
+      <div className={detail.bar}>
+        <nav aria-label="Breadcrumb" className={detail.crumbs}>
+          <Link href="/ops">Orders</Link>
+          {order && <><span aria-hidden="true">/</span><span aria-current="page">#{order.reference}</span></>}
+        </nav>
+        <OrderPager id={id} />
+        <div className={detail.saved}>{stageChange.notice}</div>
+      </div>
+      <div className={detail.top}>
+        {order ? (
+          <div className={detail.heading}>
             <CopyReference reference={order.reference} announce={announce}>
-              <h1 ref={headingRef} tabIndex={-1}>{order.reference}</h1>
+              <h1 ref={headingRef} tabIndex={-1}>
+                #{order.reference}: {SERVICE_TITLES[order.service]}
+              </h1>
             </CopyReference>
-            {!inconsistent && (
-              <span className={styles.badge} data-tone={order.flag}>
-                <Icon name={order.flag} size={15} />{FLAG_LABELS[order.flag]}
-              </span>
-            )}
           </div>
-          <p className={detail.service}>
-            <Icon name={order.service} size={19} /> {SERVICE_LABELS[order.service]}
-          </p>
-        </div>
-      ) : (
-        <div className={styles.orderTitle}>
-          <h1 ref={headingRef} tabIndex={-1}>
-            {notFound ? "Order not found" : "Order details"}
-          </h1>
-        </div>
-      )}
-      {stageChange.notice}
+        ) : (
+          <h1 ref={headingRef} tabIndex={-1}>{notFound ? "Order not found" : "Order details"}</h1>
+        )}
+        <span className="visually-hidden" aria-live="polite">
+          <span key={announcement.id}>{announcement.text}</span>
+        </span>
+        {order && moves.length > 0 && (
+          <div className={detail.actions}>
+            {moves.map((move) => (
+              <button
+                key={move.action}
+                type="button"
+                className={move.action === "hold" ? "button-secondary" : "button-primary"}
+                // Locked while the saved stage is being checked. It keeps its focus.
+                aria-disabled={busy}
+                onClick={() => {
+                  if (!busy) stageChange.choose(order, move);
+                }}
+              >
+                {moveLabel(move)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {stageChange.dialog}
 
       {!orderRead && (
@@ -105,71 +134,52 @@ export function OrderView({ id }: { id: string }) {
       )}
 
       {order && !inconsistent && (
-        <div className={detail.layout} aria-busy={busy}>
+        <div className={detail.layout} data-held={held} aria-busy={busy}>
           <section className={detail.progress} aria-labelledby="stage-heading">
             <div className={detail.status}>
-              <div>
-                <p className={detail.eyebrow}>Current stage</p>
-                <h2 id="stage-heading">{STAGE_LABELS[order.stage]}</h2>
-                <p className={detail.since}>Since <DateValue date={order.stageSince} /></p>
-              </div>
-              <StageMenu
-                order={order}
-                showActionLabel
-                disabled={busy}
-                onChoose={(move) => stageChange.choose(order, move)}
-              />
+              <h2 id="stage-heading">Order progress :</h2>
+              <span className={detail.chip} data-held={held}>
+                <span className="visually-hidden">Current status: </span>
+                {STAGE_LABELS[order.stage]}
+              </span>
+              <p>Since <time dateTime={order.stageSince}>{formatShortDate(order.stageSince)}</time></p>
             </div>
-            <Progress order={order} />
-            {order.stage === ON_HOLD && (
-              <div className={detail.hold}>
-                <div>
-                  <strong>Held from</strong>
-                  <p>{order.heldFrom ? STAGE_LABELS[order.heldFrom] : "Unknown"}</p>
-                </div>
-                <div>
-                  <strong>Reason for hold</strong>
-                  <p>{order.holdReason ?? "Reason unavailable"}</p>
-                </div>
-              </div>
+            {held && (
+              <p className={detail.hold}>
+                <Icon name="alert" size={28} weight={1.7} />
+                <span><strong>Hold reason:</strong> {order.holdReason ?? "Reason unavailable"}</span>
+              </p>
             )}
+            <div className={detail.steps}>
+              <ProgressSteps variant="staff" stage={order.stage} heldFrom={order.heldFrom} />
+            </div>
           </section>
 
-          <section className={detail.card} aria-labelledby="dates-heading">
-            <h2 id="dates-heading"><Icon name="calendar" /> Key dates</h2>
-            <dl className={detail.dates}>
+          <section className={detail.card} aria-labelledby="details-heading">
+            <h2 id="details-heading">Order details</h2>
+            <dl>
+              <div><dt>Customer</dt><dd className={detail.name}>{order.customerName}</dd></div>
+              <div><dt>Email</dt><dd>{order.email}</dd></div>
+            </dl>
+            <dl>
+              <div><dt>Received</dt><dd><DateValue date={order.receivedOn} /></dd></div>
               <div>
-                <dt>Received</dt>
-                <dd><DateValue date={order.receivedOn} /></dd>
+                <dt>Due date</dt>
+                <dd>
+                  <DateValue date={order.dueDate} />
+                  <span className={styles.badge} data-tone={order.flag}>{FLAG_LABELS[order.flag]}</span>
+                </dd>
               </div>
               <div>
-                <dt>Service due date</dt>
-                <dd><DateValue date={order.dueDate} /></dd>
-              </div>
-              <div>
-                <dt>Customer needs it by</dt>
-                <dd>{order.neededBy ? <DateValue date={order.neededBy} /> : (
-                  <span className={detail.missing}>No date given</span>
-                )}</dd>
+                <dt>Needed by</dt>
+                <dd>{order.neededBy ? <DateValue date={order.neededBy} /> : "Not specified"}</dd>
               </div>
             </dl>
           </section>
 
-          <section className={detail.card} aria-labelledby="customer-heading">
-            <h2 id="customer-heading"><Icon name="person" /> Customer</h2>
-            <div className={detail.customer}>
-              <span aria-hidden="true" className={detail.avatar}>
-                {order.customerName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}
-              </span>
-              <div>
-                <strong>{order.customerName}</strong>
-                <p>{order.email}</p>
-              </div>
-            </div>
-          </section>
-
           <OrderHistory
             orderId={order.id}
+            receivedOn={order.receivedOn}
             events={history?.data?.events}
             busy={busy}
             failed={history !== null && !history.data}
@@ -177,38 +187,10 @@ export function OrderView({ id }: { id: string }) {
           />
         </div>
       )}
-    </>
+    </div>
   );
 }
 
 function DateValue({ date }: { date: string }) {
   return <time dateTime={date}>{formatDate(date)}</time>;
-}
-
-// The position comes from the order itself, including for imports with no events.
-function Progress({ order }: { order: OrderDetails }) {
-  const held = order.stage === ON_HOLD;
-  const position = STAGES.findIndex((stage) => stage === (held ? order.heldFrom : order.stage));
-  if (position < 0) return null;
-
-  return (
-    <ol className={detail.steps} aria-label="Order progress">
-      {STAGES.map((stage, index) => {
-        const current = index === position;
-        const done = index < position || order.stage === "DELIVERED";
-        const paused = current && held;
-        return (
-          <li key={stage} aria-current={current ? "step" : undefined} data-done={done}>
-            <span className={detail.marker} aria-hidden="true">
-              {done ? <Icon name="check" size={17} /> : paused ? <Icon name="pause" size={16} /> : index + 1}
-            </span>
-            <span>
-              {STAGE_LABELS[stage]}
-              {paused && <span className="visually-hidden"> (paused)</span>}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
 }

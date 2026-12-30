@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".045 .2" numOctaves="4" seed="8"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .12  0 0 0 0 .34  0 0 0 0 .22  1.5 0 0 0 -.69"/>
+  </filter>
+  <filter id="light" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".05 .22" numOctaves="4" seed="21"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.6 0 0 0 -1.15"/>
+  </filter>
+  <g transform="rotate(-16 450 450)">
+    <rect x="-150" y="-150" width="1200" height="1200" filter="url(#grain)" opacity=".17"/>
+    <rect x="-150" y="-150" width="1200" height="1200" filter="url(#light)" opacity=".2"/>
+  </g>
+</svg>
