@@ -63,7 +63,8 @@ function post(id: string, body: unknown) {
 
 async function act(reference: string, change: Record<string, unknown>) {
   const { id, version } = await find(reference);
-  return post(id, { actor: "Asha", expectedVersion: version, ...change });
+  const type = change.action === "hold" && { reasonType: "INTERNAL" };
+  return post(id, { actor: "Asha", expectedVersion: version, ...type, ...change });
 }
 
 async function readAll() {
@@ -128,9 +129,9 @@ describe("allowed changes", () => {
       lastEventSequence: 3,
     });
     expect(events.map(({ atUtc: _atUtc, ...event }) => event)).toEqual([
-      { orderId: id, sequence: 1, action: "hold", fromStage: "RECEIVED", toStage: "ON_HOLD", actor: "Asha", reason: "Scan unreadable" },
-      { orderId: id, sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", actor: "Ravi", reason: null },
-      { orderId: id, sequence: 3, action: "advance", fromStage: "RECEIVED", toStage: "DOCS_CHECKED", actor: "Meera", reason: null },
+      { orderId: id, sequence: 1, action: "hold", fromStage: "RECEIVED", toStage: "ON_HOLD", actor: "Asha", reason: "Scan unreadable", reasonType: "INTERNAL" },
+      { orderId: id, sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", actor: "Ravi", reason: null, reasonType: null },
+      { orderId: id, sequence: 3, action: "advance", fromStage: "RECEIVED", toStage: "DOCS_CHECKED", actor: "Meera", reason: null, reasonType: null },
     ]);
     // Events use the real clock, not the business date.
     for (const { atUtc } of events) {
@@ -164,6 +165,19 @@ describe("allowed changes", () => {
     await act(reference, { action: "resume" });
     expect(await find(reference)).toMatchObject({ stage, heldFrom: null, holdReason: null });
   });
+
+  test.each(["INTERNAL", "CUSTOMER"])(
+    "a hold saves the type %s, and only its history keeps it after the order resumes",
+    async (reasonType) => {
+      await act(RECEIVED, { action: "hold", reason: "Waiting", reasonType });
+      expect(await find(RECEIVED)).toMatchObject({ holdReasonType: reasonType, events: [{ reasonType }] });
+      await act(RECEIVED, { action: "resume" });
+      expect(await find(RECEIVED)).toMatchObject({
+        holdReasonType: null,
+        events: [{ reasonType }, { reasonType: null }],
+      });
+    },
+  );
 
   test("PT-1009 resumes to Documents checked although it has no reason", async () => {
     expect((await act(ON_HOLD_NO_REASON, { action: "resume" })).status).toBe(200);
@@ -222,6 +236,10 @@ describe("malformed requests", () => {
     ["a hold without a reason", { action: "hold" }],
     ["a hold with a blank reason", { action: "hold", reason: " \n " }],
     ["a hold with a reason of the wrong type", { action: "hold", reason: {} }],
+    ["a hold without a reason type", { action: "hold", reason: "x", reasonType: undefined }],
+    ["a hold with an unknown reason type", { action: "hold", reason: "x", reasonType: "customer" }],
+    ["a hold with a reason type of the wrong kind", { action: "hold", reason: "x", reasonType: ["INTERNAL"] }],
+    ["a reason type on a resume", { action: "resume", reasonType: "INTERNAL" }],
     ["a reason on an advance", { action: "advance", reason: "x" }],
     ["a null reason on an advance", { action: "advance", reason: null }],
     ["no version", { action: "advance", expectedVersion: undefined }],
@@ -309,12 +327,14 @@ describe("order details", () => {
     expect(await response.json()).toEqual({
       order: {
         id,
+        duplicateOf: null,
         version: 0,
         reference: "PT-1009",
         service: "POLICE_CERT",
         stage: "ON_HOLD",
         heldFrom: "DOCS_CHECKED",
         holdReason: null,
+        holdReasonType: null,
         stageSince: "2026-12-29",
         receivedOn: "2026-12-23",
         dueDate: "2027-01-06",
@@ -350,7 +370,7 @@ describe("order history", () => {
   });
 
   test("lists what changed, who and when, newest first, and writes nothing", async () => {
-    await act(RECEIVED, { action: "hold", actor: "Asha", reason: "Scan unreadable" });
+    await act(RECEIVED, { action: "hold", actor: "Asha", reason: "Scan unreadable", reasonType: "INTERNAL" });
     await act(DOCS_CHECKED, { action: "advance", actor: "Someone else" });
     await act(RECEIVED, { action: "resume", actor: "Ravi" });
     await act(RECEIVED, { action: "advance", actor: "Meera" });
@@ -360,9 +380,9 @@ describe("order history", () => {
     );
 
     expect(await readHistory(RECEIVED)).toEqual([
-      { sequence: 3, action: "advance", fromStage: "RECEIVED", toStage: "DOCS_CHECKED", actor: "Meera", atUtc: third, reason: null },
-      { sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", actor: "Ravi", atUtc: second, reason: null },
-      { sequence: 1, action: "hold", fromStage: "RECEIVED", toStage: "ON_HOLD", actor: "Asha", atUtc: first, reason: "Scan unreadable" },
+      { sequence: 3, action: "advance", fromStage: "RECEIVED", toStage: "DOCS_CHECKED", actor: "Meera", atUtc: third, reason: null, reasonType: null },
+      { sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", actor: "Ravi", atUtc: second, reason: null, reasonType: null },
+      { sequence: 1, action: "hold", fromStage: "RECEIVED", toStage: "ON_HOLD", actor: "Asha", atUtc: first, reason: "Scan unreadable", reasonType: "INTERNAL" },
     ]);
     expect(await readAll()).toEqual(before);
   });

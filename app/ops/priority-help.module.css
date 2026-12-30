@@ -36,8 +36,8 @@
 .result strong, .result div span { display: block; }
 .result div span { color: var(--muted); }
 .rank { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--primary); color: white; font-weight: 700; }
-.result[data-priority="ON_HOLD"], .result[data-priority="DELIVERED"] { border: 1px solid var(--edge); }
-.result[data-priority="ON_HOLD"] .rank, .result[data-priority="DELIVERED"] .rank { background: #5d6b73; }
+.result[data-priority="ON_HOLD"], .result[data-priority="CLOSED"] { border: 1px solid var(--edge); }
+.result[data-priority="ON_HOLD"] .rank, .result[data-priority="CLOSED"] .rank { background: #5d6b73; }
 
 /* Lines (::before) and arrowheads (::after) */
 .across, .down, .up, .branch, .bracket { position: relative; color: var(--muted); font-size: 1.3125rem; font-weight: 600; }

@@ -1,5 +1,5 @@
 import type { Flag } from "./calendar";
-import type { Service, Stage } from "./orders";
+import type { HoldReasonType, Service, Stage } from "./orders";
 
 export const STAGE_LABELS: Record<Stage, string> = {
   RECEIVED: "Received",
@@ -16,12 +16,24 @@ export const SERVICE_LABELS: Record<Service, string> = {
   FINGERPRINT: "Fingerprinting",
 };
 
+/** A hold saved before types existed has none and counts as internal. */
+export const HOLD_REASON_LABELS: Record<HoldReasonType, string> = {
+  INTERNAL: "Internal",
+  CUSTOMER: "Customer needs to act",
+};
+
 export const FLAG_LABELS: Record<Flag, string> = {
   LATE: "Late",
   AT_RISK: "At risk",
   ON_TRACK: "On track",
   DELIVERED: "Delivered",
+  REJECTED: "Rejected",
 };
+
+/** The saved stage of a rejected order is still "on hold", so staff see this instead. */
+export function statusLabel({ stage, flag }: { stage: Stage; flag: Flag }) {
+  return flag === "REJECTED" ? FLAG_LABELS.REJECTED : STAGE_LABELS[stage];
+}
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June", "July",

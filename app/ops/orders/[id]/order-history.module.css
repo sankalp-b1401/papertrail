@@ -42,6 +42,7 @@
 }
 
 .timeline li[data-action="hold"] .marker { border-color: #c47d12; background: #fff7e8; color: #b06a08; }
+.timeline li[data-action="reject"] .marker { border-color: var(--late); background: var(--late-fill); color: var(--late); }
 .timeline strong { font-size: 1.5rem; font-weight: 560; line-height: 2.125rem; }
 .timeline p { margin-top: 0.25rem; color: var(--muted); font-size: 1.3125rem; line-height: 1.75rem; }
 .headline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.125rem; }

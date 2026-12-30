@@ -41,7 +41,7 @@ async function deadlineOn(today: string, reference: string) {
 async function change(reference: string, action: "advance" | "hold", today: string) {
   const { id, version } = await testDb.db.order.findUniqueOrThrow({ where: { reference } });
   const reason = action === "hold" ? "Waiting" : null;
-  await performAction(testDb.db, id, { action, actor: "Asha", expectedVersion: version, reason }, today);
+  await performAction(testDb.db, id, { action, actor: "Asha", expectedVersion: version, reason, reasonType: reason && "INTERNAL" }, today);
 }
 
 describe("deadlines as the days pass", () => {

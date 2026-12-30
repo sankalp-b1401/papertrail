@@ -292,6 +292,8 @@ describe.concurrent("upgrading a database that already has history", () => {
       expect(await old.query(`SELECT * FROM "Order" ORDER BY reference`)).toEqual(
         orders.map((row, index) => ({
           ...row,
+          // A hold from before reason types existed stays without one.
+          holdReasonType: null,
           lastEventSequence: counters[index],
         })),
       );

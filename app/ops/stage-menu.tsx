@@ -1,7 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { STAGE_LABELS } from "../../lib/labels";
+import { STAGE_LABELS, statusLabel } from "../../lib/labels";
 import { allowedMoves, type Move } from "../../lib/moves";
 import type { OrderListItem } from "../../lib/order-list";
 import styles from "./ops.module.css";
@@ -22,8 +22,8 @@ export function StageMenu({ order, onChoose }: Props) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const label = STAGE_LABELS[order.stage];
-  const moves = allowedMoves(order.stage, order.heldFrom);
+  const label = statusLabel(order);
+  const moves = allowedMoves(order.stage, order.heldFrom, order.flag === "REJECTED");
 
   function menuItems() {
     return [

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { FLAG_LABELS, formatDate, STAGE_LABELS } from "../../../../lib/labels";
+import { FLAG_LABELS, formatDate, HOLD_REASON_LABELS, STAGE_LABELS, statusLabel } from "../../../../lib/labels";
 import { allowedMoves, type Move } from "../../../../lib/moves";
 import { ON_HOLD, type Stage } from "../../../../lib/orders";
+import { rejectedOn } from "../../../../lib/rejection";
 import { formatShortDate, SERVICE_TITLES } from "../../../format";
 import { ProgressSteps } from "../../../progress-steps";
 import { Icon } from "../../../ui-icon";
@@ -41,9 +42,11 @@ export function OrderView({ id }: { id: string }) {
   const order = orderRead?.data?.order;
   const notFound = orderRead?.status === 404 || orderRead?.status === 400;
   const failed = orderRead !== null && !order && !notFound;
+  const rejected = order?.flag === "REJECTED";
   // The main action comes last, on the right.
-  const moves = order && !inconsistent ? allowedMoves(order.stage, order.heldFrom).reverse() : [];
+  const moves = order && !inconsistent ? allowedMoves(order.stage, order.heldFrom, rejected).reverse() : [];
   const held = order?.stage === ON_HOLD;
+  const since = order && (rejected ? rejectedOn(order.dueDate) : order.stageSince);
 
   function retry() {
     stageChange.reload();
@@ -69,6 +72,11 @@ export function OrderView({ id }: { id: string }) {
                 #{order.reference}: {SERVICE_TITLES[order.service]}
               </h1>
             </CopyReference>
+            {order.duplicateOf && (
+              <Link className={detail.duplicate} href={`/ops/orders/${order.duplicateOf.id}`}>
+                Possible duplicate of #{order.duplicateOf.reference}
+              </Link>
+            )}
           </div>
         ) : (
           <h1 ref={headingRef} tabIndex={-1}>{notFound ? "Order not found" : "Order details"}</h1>
@@ -138,20 +146,24 @@ export function OrderView({ id }: { id: string }) {
           <section className={detail.progress} aria-labelledby="stage-heading">
             <div className={detail.status}>
               <h2 id="stage-heading">Order progress :</h2>
-              <span className={detail.chip} data-held={held}>
+              <span className={detail.chip} data-held={held} data-rejected={rejected}>
                 <span className="visually-hidden">Current status: </span>
-                {STAGE_LABELS[order.stage]}
+                {statusLabel(order)}
               </span>
-              <p>Since <time dateTime={order.stageSince}>{formatShortDate(order.stageSince)}</time></p>
+              {since && <p>Since <time dateTime={since}>{formatShortDate(since)}</time></p>}
             </div>
             {held && (
-              <p className={detail.hold}>
+              <p className={detail.hold} data-rejected={rejected}>
                 <Icon name="alert" size={28} weight={1.7} />
-                <span><strong>Hold reason:</strong> {order.holdReason ?? "Reason unavailable"}</span>
+                <span>
+                  <strong>{rejected ? "Not fixed by the due date:" : "Hold reason:"}</strong>{" "}
+                  {order.holdReason ?? "Reason unavailable"}
+                </span>
+                <span className={detail.type}>{HOLD_REASON_LABELS[order.holdReasonType ?? "INTERNAL"]}</span>
               </p>
             )}
             <div className={detail.steps}>
-              <ProgressSteps variant="staff" stage={order.stage} heldFrom={order.heldFrom} />
+              <ProgressSteps variant="staff" stage={order.stage} heldFrom={order.heldFrom} rejected={rejected} />
             </div>
           </section>
 
@@ -180,6 +192,7 @@ export function OrderView({ id }: { id: string }) {
           <OrderHistory
             orderId={order.id}
             receivedOn={order.receivedOn}
+            rejectedOn={rejected ? rejectedOn(order.dueDate) : null}
             events={history?.data?.events}
             busy={busy}
             failed={history !== null && !history.data}

@@ -16,6 +16,13 @@ export const HOLDABLE_STAGES = STAGES.slice(0, -1);
 export const STORED_STAGES = [...STAGES, ON_HOLD] as const;
 export type Stage = (typeof STORED_STAGES)[number];
 
+/**
+ * Who a hold reason is for. Only a CUSTOMER reason may ever be shown to the
+ * customer. A hold without a type counts as internal.
+ */
+export const HOLD_REASON_TYPES = ["INTERNAL", "CUSTOMER"] as const;
+export type HoldReasonType = (typeof HOLD_REASON_TYPES)[number];
+
 export const SERVICES = ["POLICE_CERT", "APOSTILLE", "FINGERPRINT"] as const;
 export type Service = (typeof SERVICES)[number];
 

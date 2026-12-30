@@ -1,14 +1,17 @@
+import { dueDateFor } from "./calendar";
 import { changeOrder, StaleOrderError } from "./change-order";
 import type { PrismaClient } from "./generated/prisma/client";
 import { allowedMoves, type Move } from "./moves";
-import { ON_HOLD } from "./orders";
+import { HOLD_REASON_TYPES, type HoldReasonType, ON_HOLD, type Service } from "./orders";
+import { isRejected } from "./rejection";
 
 export type ActionRequest = {
   action: Move["action"];
   actor: string;
   expectedVersion: number;
-  /** Set for a hold only. */
+  /** Both are set for a hold only. */
   reason: string | null;
+  reasonType: HoldReasonType | null;
 };
 
 /** The request itself is malformed. */
@@ -38,7 +41,7 @@ export function parseActionRequest(body: unknown): ActionRequest {
     throw new InvalidActionError(`action must be one of ${ACTIONS.join(", ")}`);
   }
   const allowed = ["action", "actor", "expectedVersion"];
-  if (action === "hold") allowed.push("reason");
+  if (action === "hold") allowed.push("reason", "reasonType");
   const unexpected = Object.keys(input).find((key) => !allowed.includes(key));
   if (unexpected !== undefined) {
     throw new InvalidActionError(`${unexpected} is not accepted for ${action}`);
@@ -54,11 +57,17 @@ export function parseActionRequest(body: unknown): ActionRequest {
       "expectedVersion must be a whole number, 0 or higher",
     );
   }
+  const reasonType = HOLD_REASON_TYPES.find((value) => value === input.reasonType) ?? null;
+  // Never guessed, because a customer reason is shown to the customer.
+  if (action === "hold" && !reasonType) {
+    throw new InvalidActionError(`reasonType must be one of ${HOLD_REASON_TYPES.join(", ")}`);
+  }
   return {
     action,
     actor: requiredText(input.actor, "actor"),
     expectedVersion,
     reason: action === "hold" ? requiredText(input.reason, "reason") : null,
+    reasonType,
   };
 }
 
@@ -70,22 +79,35 @@ export function parseActionRequest(body: unknown): ActionRequest {
 export async function performAction(
   db: PrismaClient,
   orderId: string,
-  { action, actor, expectedVersion, reason }: ActionRequest,
+  { action, actor, expectedVersion, reason, reasonType }: ActionRequest,
   today: string,
 ) {
   const saved = await db.order.findUnique({
     where: { id: orderId },
-    select: { stage: true, heldFrom: true, version: true },
+    select: {
+      service: true,
+      receivedOn: true,
+      stage: true,
+      stageSince: true,
+      heldFrom: true,
+      holdReasonType: true,
+      version: true,
+    },
   });
   if (!saved) throw new OrderNotFoundError("This order does not exist");
   if (saved.version !== expectedVersion) throw new StaleOrderError();
 
-  const move = allowedMoves(saved.stage, saved.heldFrom).find(
+  // Import checks the service.
+  const dueDate = dueDateFor(saved.receivedOn, saved.service as Service);
+  const rejected = isRejected(saved, dueDate, today);
+  const move = allowedMoves(saved.stage, saved.heldFrom, rejected).find(
     (candidate) => candidate.action === action,
   );
   if (!move) {
     throw new MoveNotAllowedError(
-      `The order's saved stage does not allow ${action}`,
+      rejected
+        ? "The order was rejected, so it can no longer change"
+        : `The order's saved stage does not allow ${action}`,
     );
   }
 
@@ -98,6 +120,7 @@ export async function performAction(
       stageSince: today,
       heldFrom: holding ? saved.stage : null,
       holdReason: holding ? reason : null,
+      holdReasonType: holding ? reasonType : null,
     },
     event: {
       action,
@@ -105,6 +128,7 @@ export async function performAction(
       actor,
       atUtc: new Date(),
       reason,
+      reasonType,
     },
   });
 }

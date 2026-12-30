@@ -102,7 +102,7 @@
   white-space: nowrap;
 }
 
-.badge[data-tone="LATE"] { background: var(--late-fill); color: var(--late); }
+.badge[data-tone="LATE"], .badge[data-tone="REJECTED"] { background: var(--late-fill); color: var(--late); }
 .badge[data-tone="AT_RISK"] { background: #fff2b3; color: #664c00; }
 .message { padding: 3rem 1.5rem; border-top: 1px solid var(--separator); color: var(--muted); text-align: center; }
 .panel > .message:first-child { border-top: 0; }
@@ -127,9 +127,11 @@
 .deadline { display: inline-flex; align-items: center; gap: 0.875rem; color: #08704f; white-space: nowrap; }
 .deadline::before { content: ""; width: 0.8125rem; height: 0.8125rem; border-radius: 50%; background: var(--dot, #16a34a); }
 .deadline[data-tone="LATE"] { --dot: #e0061a; color: #d00715; }
+.deadline[data-tone="REJECTED"] { --dot: #6b1420; color: #6b1420; }
 .deadline[data-tone="DELIVERED"] { --dot: #8a93a0; color: var(--muted); }
 /* Plain yellow text cannot be read on white, so the words are darker than the dot. */
 .deadline[data-tone="AT_RISK"] { --dot: #f2b705; color: #856300; }
+.duplicate { display: block; color: var(--amber-text); font-size: 1.1875rem; font-weight: 560; line-height: 1.375rem; }
 .open { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 0 auto; }
 
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; min-height: 44px; margin-top: 2.25rem; padding-left: 0.375rem; font-size: 1.4375rem; }
@@ -248,6 +250,15 @@
 .changeStages { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; margin-top: 0.25rem; }
 .changeStages strong { color: #064a37; font-weight: 680; }
 .change form > div + div:has(textarea) { margin-top: 1.4375rem; }
+.types { margin-top: 1.4375rem; }
+.types > span { font-size: 1.5rem; font-weight: 680; line-height: 1.625rem; }
+.types > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.875rem; margin-top: 0.875rem; }
+.types label { display: flex; align-items: center; gap: 0.75rem; min-height: max(3.1875rem, 44px); padding: 0.25rem 1rem; border: 1px solid var(--field-edge); border-radius: 0.5625rem; font-size: 1.5rem; line-height: 1.75rem; cursor: pointer; }
+.types label:hover { border-color: var(--primary); }
+.types label:has(:checked) { border-color: var(--primary); background: var(--mint); box-shadow: inset 0 0 0 1px var(--primary); }
+.types input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.types[aria-invalid="true"] label { border-color: var(--error); }
+div.types p { margin-top: 0.875rem; color: var(--error); font-size: 1.375rem; line-height: 1.75rem; }
 .hint { display: flex; align-items: center; gap: 0.8125rem; color: var(--muted); font-size: 1.4187rem; line-height: 1.75rem; }
 .change .notice { margin: 1.5rem 0 0; color: var(--error); }
 .changeActions { display: flex; justify-content: flex-end; gap: 1.0625rem; margin-top: 2rem; }
@@ -297,6 +308,7 @@
 
   .table tbody td[data-label="Service"]::before,
   .table tbody td[data-label="Stage"]::before, .table .date::before { content: attr(data-label); color: var(--muted); }
+  .table td[data-label="Service"] > div { text-align: right; }
   .menuAnchor { margin: 0 -0.75rem 0 0; }
   .menu { right: 0; left: auto; }
   .footer { margin-top: 1rem; }
@@ -307,4 +319,5 @@
 @media (max-width: 767px) {
   .dialog { padding: 1.625rem 1.625rem 1.75rem; }
   .changeActions button { flex: 1; min-width: 0; }
+  .types > div { grid-template-columns: minmax(0, 1fr); }
 }

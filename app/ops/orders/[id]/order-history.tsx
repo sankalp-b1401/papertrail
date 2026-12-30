@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { STAGE_LABELS } from "../../../../lib/labels";
+import { HOLD_REASON_LABELS, STAGE_LABELS } from "../../../../lib/labels";
 import type { HistoryEvent } from "../../../../lib/order-history";
 import { formatEventTime, formatShortDate } from "../../../format";
 import { Icon, type IconName } from "../../../ui-icon";
@@ -10,13 +10,15 @@ import styles from "./order-history.module.css";
 type Props = {
   orderId: string;
   receivedOn: string;
+  /** The day a customer hold ran out, or null if the order is not rejected. */
+  rejectedOn: string | null;
   events: HistoryEvent[] | undefined;
   busy: boolean;
   failed: boolean;
   onRetry: () => void;
 };
 
-export function OrderHistory({ orderId, receivedOn, events, busy, failed, onRetry }: Props) {
+export function OrderHistory({ orderId, receivedOn, rejectedOn, events, busy, failed, onRetry }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   return (
@@ -44,6 +46,21 @@ export function OrderHistory({ orderId, receivedOn, events, busy, failed, onRetr
 
       {events && (
         <ol className={styles.timeline} reversed tabIndex={0} aria-labelledby="history-heading">
+          {/* Worked out from the due date. There is no saved event. */}
+          {rejectedOn && (
+            <li data-action="reject">
+              <span className={styles.marker} aria-hidden="true">
+                <Icon name="close" size={22} weight={2.4} />
+              </span>
+              <div>
+                <div className={styles.headline}>
+                  <strong>Rejected</strong>
+                  <span>System · <time dateTime={rejectedOn}>{formatShortDate(rejectedOn)}</time></span>
+                </div>
+                <p>The customer didn’t fix the problem by the due date.</p>
+              </div>
+            </li>
+          )}
           {events.map((event) => {
             const icon = iconFor(event);
             return (
@@ -64,7 +81,11 @@ export function OrderHistory({ orderId, receivedOn, events, busy, failed, onRetr
                     <span className="visually-hidden">to</span>
                     {STAGE_LABELS[event.toStage]}
                   </p>
-                  {event.reason && <p className={styles.reason}>Reason: {event.reason}</p>}
+                  {event.reason && (
+                    <p className={styles.reason}>
+                      Reason ({HOLD_REASON_LABELS[event.reasonType ?? "INTERNAL"]}): {event.reason}
+                    </p>
+                  )}
                 </div>
               </li>
             );

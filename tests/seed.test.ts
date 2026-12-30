@@ -85,6 +85,7 @@ describe("writing to the database", () => {
         stageSince: "2027-01-11",
         heldFrom: null,
         holdReason: null,
+        holdReasonType: null,
       },
       event: {
         action: "advance",
@@ -92,6 +93,7 @@ describe("writing to the database", () => {
         actor: "Asha",
         atUtc: new Date("2027-01-11T09:00:00Z"),
         reason: null,
+        reasonType: null,
       },
     });
     await db.order.delete({ where: { reference: "PT-1002" } });

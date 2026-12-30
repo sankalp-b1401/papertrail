@@ -1,4 +1,4 @@
-import { STAGE_LABELS } from "../lib/labels";
+import { FLAG_LABELS, STAGE_LABELS } from "../lib/labels";
 import { STAGES } from "../lib/orders";
 import type { PublicStage } from "../lib/public-status";
 
@@ -35,7 +35,7 @@ export function GeneralHelp() {
   );
 }
 
-/** The status page. It leaves out holds, which only the team knows about. */
+/** The status page. It never mentions internal holds, which only the team knows about. */
 export function TrackingHelp() {
   return (
     <>
@@ -59,6 +59,14 @@ export function TrackingHelp() {
             <dd>{MEANINGS[stage]}</dd>
           </div>
         ))}
+        <div>
+          <dt>{STAGE_LABELS.ON_HOLD}</dt>
+          <dd>We need something from you. You’ll see the reason and the date to fix it by.</dd>
+        </div>
+        <div>
+          <dt>{FLAG_LABELS.REJECTED}</dt>
+          <dd>The problem wasn’t fixed by that date, so the order is closed.</dd>
+        </div>
       </dl>
     </>
   );

@@ -68,7 +68,7 @@ test("returns only the agreed fields and is never cached", async () => {
   const { orders } = (await response.json()) as OrderListResponse;
   for (const order of orders) {
     expect(Object.keys(order).sort()).toEqual([
-      "dueDate", "flag", "heldFrom", "id", "neededBy", "receivedOn", "reference", "service", "stage", "version",
+      "dueDate", "duplicateOf", "flag", "heldFrom", "id", "neededBy", "receivedOn", "reference", "service", "stage", "version",
     ]);
   }
 });

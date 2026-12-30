@@ -1,6 +1,8 @@
 import { dueDateFor, type Flag, flagFor } from "./calendar";
+import { DUPLICATE_COLUMNS, type DuplicateOf, findDuplicates } from "./duplicates";
 import type { PrismaClient } from "./generated/prisma/client";
-import type { Service, Stage } from "./orders";
+import { ON_HOLD, type Service, type Stage } from "./orders";
+import { isRejected } from "./rejection";
 
 /** One row of the staff list. It has no customer details or hold reason. */
 export type OrderListItem = {
@@ -15,6 +17,8 @@ export type OrderListItem = {
   /** When the customer says they need it. It does not affect the due date. */
   neededBy: string | null;
   flag: Flag;
+  /** An earlier order that this one seems to repeat. */
+  duplicateOf: DuplicateOf | null;
 };
 
 export type OrderListResponse = { today: string; orders: OrderListItem[] };
@@ -28,7 +32,9 @@ export const LIST_COLUMNS = {
   reference: true,
   service: true,
   stage: true,
+  stageSince: true,
   heldFrom: true,
+  holdReasonType: true,
   receivedOn: true,
   neededBy: true,
 } as const;
@@ -39,13 +45,19 @@ type ListColumns = {
   reference: string;
   service: string;
   stage: string;
+  stageSince: string;
   heldFrom: string | null;
+  holdReasonType: string | null;
   receivedOn: string;
   neededBy: string | null;
 };
 
 /** Due dates and flags are worked out on every read, so they never go stale. */
-export function toListItem(row: ListColumns, today: string): OrderListItem {
+export function toListItem(
+  row: ListColumns,
+  today: string,
+  duplicateOf: DuplicateOf | null = null,
+): OrderListItem {
   // The database stores plain text. Import and stage changes check the values.
   const service = row.service as Service;
   const stage = row.stage as Stage;
@@ -60,7 +72,8 @@ export function toListItem(row: ListColumns, today: string): OrderListItem {
     receivedOn: row.receivedOn,
     dueDate,
     neededBy: row.neededBy,
-    flag: flagFor(stage, dueDate, today),
+    flag: isRejected(row, dueDate, today) ? "REJECTED" : flagFor(stage, dueDate, today),
+    duplicateOf,
   };
 }
 
@@ -70,12 +83,17 @@ export async function listOrders(
   filters: OrderFilters = {},
 ): Promise<OrderListItem[]> {
   const rows = await db.order.findMany({
-    select: LIST_COLUMNS,
-    where: filters.stage ? { stage: filters.stage } : {},
+    select: { ...LIST_COLUMNS, ...DUPLICATE_COLUMNS },
     orderBy: { reference: "asc" },
   });
-  const orders = rows.map((row) => toListItem(row, today));
-  return filters.flag
-    ? orders.filter((order) => order.flag === filters.flag)
-    : orders;
+  // Every order is compared before filtering, or a filter could hide the original.
+  const duplicates = findDuplicates(rows, today);
+  const orders = rows.map((row) => toListItem(row, today, duplicates.get(row.id)));
+  return orders.filter(
+    (order) =>
+      (!filters.stage || order.stage === filters.stage) &&
+      (!filters.flag || order.flag === filters.flag) &&
+      // A rejected order is saved as on hold, but it is no longer waiting.
+      !(filters.stage === ON_HOLD && order.flag === "REJECTED"),
+  );
 }

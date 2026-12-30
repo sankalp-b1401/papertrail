@@ -41,7 +41,7 @@ async function send(id: string, body: Record<string, unknown>) {
   const response = await POST(
     new Request(`http://localhost/api/orders/${id}/actions`, {
       method: "POST",
-      body: JSON.stringify({ actor: "Asha", ...body }),
+      body: JSON.stringify({ actor: "Asha", ...(body.action === "hold" && { reasonType: "INTERNAL" }), ...body }),
     }),
     { params: Promise.resolve({ id }) },
   );

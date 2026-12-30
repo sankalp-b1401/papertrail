@@ -28,7 +28,7 @@ function createOrder(reference: string, version = 0) {
   });
 }
 
-const active = { stageSince: "2027-01-11", heldFrom: null, holdReason: null };
+const active = { stageSince: "2027-01-11", heldFrom: null, holdReason: null, holdReasonType: null };
 // Every event uses the same instant, so only the sequence can order them.
 const atUtc = new Date("2027-01-11T09:00:00Z");
 
@@ -43,6 +43,7 @@ function holdChange(orderId: string, expectedVersion: number, actor = "Asha") {
       stageSince: "2027-01-11",
       heldFrom: "RECEIVED",
       holdReason: "Scan unreadable",
+      holdReasonType: "CUSTOMER",
     },
     event: {
       action: "hold",
@@ -50,6 +51,7 @@ function holdChange(orderId: string, expectedVersion: number, actor = "Asha") {
       actor,
       atUtc,
       reason: "Scan unreadable",
+      reasonType: "CUSTOMER",
     },
   } satisfies OrderChange;
 }
@@ -63,7 +65,7 @@ function resume(orderId: string, expectedVersion: number, actor = "Ravi") {
     orderId,
     expectedVersion,
     next: { stage: "RECEIVED", ...active },
-    event: { action: "resume", fromStage: "ON_HOLD", actor, atUtc, reason: null },
+    event: { action: "resume", fromStage: "ON_HOLD", actor, atUtc, reason: null, reasonType: null },
   });
 }
 
@@ -72,7 +74,7 @@ function advance(orderId: string, expectedVersion: number, actor = "Meera") {
     orderId,
     expectedVersion,
     next: { stage: "DOCS_CHECKED", ...active },
-    event: { action: "advance", fromStage: "RECEIVED", actor, atUtc, reason: null },
+    event: { action: "advance", fromStage: "RECEIVED", actor, atUtc, reason: null, reasonType: null },
   });
 }
 
@@ -94,6 +96,7 @@ test("saves the new state and its event together", async () => {
     stageSince: "2027-01-11",
     heldFrom: "RECEIVED",
     holdReason: "Scan unreadable",
+    holdReasonType: "CUSTOMER",
     version: 1,
     lastEventSequence: 1,
   });
@@ -106,6 +109,7 @@ test("saves the new state and its event together", async () => {
     actor: "Asha",
     atUtc,
     reason: "Scan unreadable",
+    reasonType: "CUSTOMER",
   });
   expect(await readAll()).toEqual({ orders: [order], events: [event] });
 });
@@ -280,7 +284,7 @@ describe("malformed values that types cannot stop at runtime", () => {
   );
 
   // Without this, a resume could silently keep the old hold details.
-  test.each(["stage", "stageSince", "heldFrom", "holdReason"])(
+  test.each(["stage", "stageSince", "heldFrom", "holdReason", "holdReasonType"])(
     "rejects a new state with %s undefined",
     (field) =>
       expectNothingWritten((id) => {

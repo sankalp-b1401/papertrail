@@ -1,9 +1,10 @@
 "use client";
 
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { STAGE_LABELS } from "../../lib/labels";
+import { HOLD_REASON_LABELS, STAGE_LABELS } from "../../lib/labels";
 import type { Move } from "../../lib/moves";
 import type { OrderListItem } from "../../lib/order-list";
+import { HOLD_REASON_TYPES, type HoldReasonType } from "../../lib/orders";
 import fields from "../field.module.css";
 import { SERVICE_TITLES } from "../format";
 import { Icon } from "../ui-icon";
@@ -28,13 +29,21 @@ type Props = {
   onRejected: (message: string, outcomeUnknown: boolean) => void;
 };
 
-type Errors = { actor?: string; reason?: string; form?: string };
+type Errors = { actor?: string; reasonType?: string; reason?: string; form?: string };
+
+const REASON_HINTS: Record<HoldReasonType, string> = {
+  INTERNAL: "Only your team will see this. The customer won’t know about the hold.",
+  CUSTOMER: "The customer will see the hold and this reason, exactly as you write it.",
+};
 
 export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Props) {
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  // Never preselected, so an internal reason cannot reach a customer by accident.
+  const [reasonType, setReasonType] = useState<HoldReasonType | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const actorRef = useRef<HTMLInputElement>(null);
+  const typesRef = useRef<HTMLDivElement>(null);
   const reasonRef = useRef<HTMLTextAreaElement>(null);
   // State updates too late to stop a second click in the same moment.
   const inFlight = useRef(false);
@@ -80,9 +89,11 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
     const reason = reasonRef.current?.value.trim() ?? "";
     const missing: Errors = {};
     if (!actor) missing.actor = "Enter your name.";
+    if (holding && !reasonType) missing.reasonType = "Choose who this reason is for.";
     if (holding && !reason) missing.reason = "Enter a reason for the hold.";
     setErrors(missing);
     if (missing.actor) return actorRef.current?.focus();
+    if (missing.reasonType) return typesRef.current?.querySelector("input")?.focus();
     if (missing.reason) return reasonRef.current?.focus();
 
     inFlight.current = true;
@@ -96,7 +107,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
           action: move.action,
           actor,
           expectedVersion: order.version,
-          ...(holding && { reason }),
+          ...(holding && { reason, reasonType }),
         }),
       });
       status = response.status;
@@ -181,6 +192,37 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
           {errors.actor && <p id="change-actor-error">{errors.actor}</p>}
         </div>
         {holding && (
+          <div
+            ref={typesRef}
+            className={styles.types}
+            role="radiogroup"
+            aria-labelledby="change-type"
+            aria-required="true"
+            aria-invalid={Boolean(errors.reasonType)}
+            aria-describedby={errors.reasonType && "change-type-error"}
+          >
+            <span id="change-type">Type of reason</span>
+            <div>
+              {HOLD_REASON_TYPES.map((value) => (
+                <label key={value}>
+                  <input
+                    type="radio"
+                    name="reasonType"
+                    checked={reasonType === value}
+                    onChange={() => {
+                      if (saving) return;
+                      setReasonType(value);
+                      setErrors((shown) => ({ ...shown, reasonType: undefined }));
+                    }}
+                  />
+                  {HOLD_REASON_LABELS[value]}
+                </label>
+              ))}
+            </div>
+            {errors.reasonType && <p id="change-type-error">{errors.reasonType}</p>}
+          </div>
+        )}
+        {holding && (
           <div className={fields.field}>
             <label htmlFor="change-reason">Reason for hold</label>
             <textarea
@@ -194,7 +236,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
             />
             {errors.reason && <p id="change-reason-error">{errors.reason}</p>}
             <span id="change-reason-hint" className={styles.hint}>
-              <Icon name="eye" size={34} weight={1.6} /> Only your team will see this. Customers aren’t told about holds.
+              <Icon name="eye" size={34} weight={1.6} /> {reasonType ? REASON_HINTS[reasonType] : "Choose a type to see who can read this."}
             </span>
           </div>
         )}

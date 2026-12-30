@@ -72,6 +72,9 @@
   box-shadow: 0 0 0 0.4375rem #ffeecb;
 }
 
+.steps [data-state="stopped"] { color: var(--late); font-weight: 700; }
+.steps [data-state="stopped"] .marker::before { inset: 0; border: 0; background: var(--late-fill); box-shadow: 0 0 0 0.4375rem #fdeeee; }
+
 .steps[data-variant="staff"] { zoom: 0.85; }
 .steps[data-variant="staff"] .label { max-width: 20rem; }
 .steps[data-variant="customer"] { zoom: 0.92; }

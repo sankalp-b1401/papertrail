@@ -25,6 +25,8 @@ const NO_FILTERS: Filters = { flags: [], stage: "", search: "" };
 function matches(order: OrderListItem, { flags, stage, search }: Filters) {
   return (
     (!stage || order.stage === stage) &&
+    // A rejected order is saved as on hold, but it is no longer waiting.
+    !(stage === ON_HOLD && order.flag === "REJECTED") &&
     (flags.length === 0 || flags.includes(order.flag)) &&
     order.reference.includes(normalizeReference(search))
   );
@@ -33,7 +35,7 @@ function matches(order: OrderListItem, { flags, stage, search }: Filters) {
 /** Separates the orders that nobody can work on now while the list is sorted by priority. */
 const HEADINGS: Partial<Record<Priority, string>> = {
   ON_HOLD: "On hold: check whether these can resume",
-  DELIVERED: "Delivered: nothing left to do",
+  CLOSED: "Delivered or rejected: nothing left to do",
 };
 
 export function OrderList() {
@@ -79,11 +81,12 @@ export function OrderList() {
     flagTab("AT_RISK"),
     {
       label: STAGE_LABELS[ON_HOLD],
-      count: all?.filter((order) => order.stage === ON_HOLD).length,
+      count: all?.filter((order) => order.stage === ON_HOLD && order.flag !== "REJECTED").length,
       pressed: stage === ON_HOLD,
       choose: () => show({ stage: stage === ON_HOLD ? "" : ON_HOLD }),
     },
     flagTab("DELIVERED"),
+    flagTab("REJECTED"),
   ];
 
   function show(change: Partial<Filters>) {
@@ -255,7 +258,14 @@ export function OrderList() {
                           <Link href={`/ops/orders/${order.id}`}>{order.reference}</Link>
                         </CopyReference>
                       </th>
-                      <td role="cell" data-label="Service">{SERVICE_LABELS[order.service]}</td>
+                      <td role="cell" data-label="Service">
+                        <div>
+                          {SERVICE_LABELS[order.service]}
+                          {order.duplicateOf && (
+                            <span className={styles.duplicate}>Possible duplicate of #{order.duplicateOf.reference}</span>
+                          )}
+                        </div>
+                      </td>
                       <td role="cell" data-label="Stage">
                         <StageMenu order={order} onChoose={(move) => stageChange.choose(order, move)} />
                       </td>

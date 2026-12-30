@@ -7,7 +7,7 @@ const RESULTS: Record<Priority, { title: string; detail: string }> = {
   OVERDUE: { title: "Overdue", detail: "Already missed" },
   COMING_UP: { title: "Coming up", detail: "Still has time" },
   ON_HOLD: { title: "On hold", detail: "Check if it can resume" },
-  DELIVERED: { title: "Delivered", detail: "Nothing left to do" },
+  CLOSED: { title: "Closed", detail: "Nothing left to do" },
 };
 
 /** Explains lib/priorities.ts as a flow chart: questions, then priority, then ties. */
@@ -41,8 +41,8 @@ export function PriorityHelp() {
         <Outcome label="Yes" priority="ON_HOLD" />
         <span className={styles.down}>No</span>
 
-        <div className={styles.step}>Already delivered</div>
-        <Outcome priority="DELIVERED" />
+        <div className={styles.step}>Delivered or rejected</div>
+        <Outcome priority="CLOSED" />
 
         <span className={styles.bracket} />
         <h3 className={styles.tieHead}>Order within a priority</h3>

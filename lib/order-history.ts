@@ -1,6 +1,6 @@
 import type { PrismaClient } from "./generated/prisma/client";
 import type { Move } from "./moves";
-import type { Stage } from "./orders";
+import type { HoldReasonType, Stage } from "./orders";
 
 /** One saved change. Staff only, because it holds names and hold reasons. */
 export type HistoryEvent = {
@@ -14,6 +14,8 @@ export type HistoryEvent = {
   atUtc: string;
   /** Set for a hold only. It stays here after the order resumes. */
   reason: string | null;
+  /** Null for a hold saved before types existed, and for every other change. */
+  reasonType: HoldReasonType | null;
 };
 
 /** Newest change first. Null if the order does not exist, empty if unchanged. */
@@ -32,6 +34,7 @@ export async function findOrderHistory(
       action: event.action as Move["action"],
       fromStage: event.fromStage as Stage,
       toStage: event.toStage as Stage,
+      reasonType: event.reasonType as HoldReasonType | null,
       atUtc: event.atUtc.toISOString(),
     })) ?? null
   );

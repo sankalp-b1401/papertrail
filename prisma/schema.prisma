@@ -12,6 +12,7 @@ datasource db {
 /// `id` is internal. `reference` is what staff and customers see.
 /// `version` detects stale writes. `lastEventSequence` numbers the history.
 /// They are separate because a write without an event changes only the version.
+/// `holdReasonType` is null for a hold saved before types existed. Treat it as internal.
 model Order {
   id                String       @id @default(uuid())
   reference         String       @unique
@@ -24,6 +25,7 @@ model Order {
   stageSince        String
   heldFrom          String?
   holdReason        String?
+  holdReasonType    String?
   version           Int          @default(0)
   lastEventSequence Int          @default(0)
   events            OrderEvent[]
@@ -32,15 +34,16 @@ model Order {
 /// One row per successful change. Never edited or deleted.
 /// Each order numbers its own events from 1. Write them through changeOrder().
 model OrderEvent {
-  orderId   String
-  sequence  Int
-  action    String
-  fromStage String
-  toStage   String
-  actor     String
-  atUtc     DateTime
-  reason    String?
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  orderId    String
+  sequence   Int
+  action     String
+  fromStage  String
+  toStage    String
+  actor      String
+  atUtc      DateTime
+  reason     String?
+  reasonType String?
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
   @@id([orderId, sequence])
 }

@@ -152,7 +152,7 @@ describe("with the real endpoints", () => {
 
   async function change(action: ActionRequest["action"], reason: string | null = null) {
     const { version } = await testDb.db.order.findUniqueOrThrow({ where: { id } });
-    const request = { action, reason, actor: "Ravi", expectedVersion: version };
+    const request = { action, reason, reasonType: reason ? ("INTERNAL" as const) : null, actor: "Ravi", expectedVersion: version };
     await performAction(testDb.db, id, request, "2027-01-11");
   }
 
@@ -215,7 +215,7 @@ describe("with the real endpoints", () => {
     const list = await (await GET_LIST(new Request("http://localhost/api/orders"))).json();
     for (const order of list.orders) {
       expect(Object.keys(order).sort()).toEqual([
-        "dueDate", "flag", "heldFrom", "id", "neededBy", "receivedOn", "reference", "service", "stage", "version",
+        "dueDate", "duplicateOf", "flag", "heldFrom", "id", "neededBy", "receivedOn", "reference", "service", "stage", "version",
       ]);
     }
     const status = await POST_STATUS(

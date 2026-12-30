@@ -1,15 +1,30 @@
+import { dueDateFor } from "./calendar";
 import type { PrismaClient } from "./generated/prisma/client";
 import { normalizeEmail, normalizeReference, ON_HOLD, type Service, type STAGES } from "./orders";
+import { isRejected, rejectedOn } from "./rejection";
 
 /** Everything a customer may see. Add a field only if it is safe to publish. */
 export type PublicStatus = {
   reference: string;
   service: Service;
-  /** Never "on hold". A held order shows the stage it was held at. */
+  /** A held order shows the stage it was held at. */
   stage: PublicStage;
   /** The calendar date of the last change, YYYY-MM-DD. */
   updatedOn: string;
   message: string;
+  /**
+   * Only for a hold that the customer has to clear. It is left out completely for
+   * an internal hold, so that answer looks the same as for an order with no hold.
+   */
+  hold?: PublicHold;
+};
+
+export type PublicHold = {
+  reason: string;
+  /** Null if the order was already late when it was put on hold. */
+  fixBy: string | null;
+  /** The fix-by date has passed, so the order is closed. */
+  rejected: boolean;
 };
 
 export type PublicStage = (typeof STAGES)[number];
@@ -29,31 +44,48 @@ export const NO_MATCH =
 /**
  * Finds an order only if the reference and email belong together. One query
  * checks both, so there is no separate "reference exists" answer to leak.
- * A hold is internal, so nothing in the answer says that there is one.
+ * Nothing in the answer says that there is an internal hold.
  */
 export async function findPublicStatus(
   db: PrismaClient,
   reference: string,
   email: string,
+  today: string,
 ): Promise<PublicStatus | null> {
   const order = await db.order.findUnique({
     where: {
       reference: normalizeReference(reference),
       email: normalizeEmail(email),
     },
-    select: { reference: true, service: true, stage: true, heldFrom: true, stageSince: true },
+    select: {
+      reference: true,
+      service: true,
+      stage: true,
+      heldFrom: true,
+      holdReason: true,
+      holdReasonType: true,
+      receivedOn: true,
+      stageSince: true,
+    },
   });
   if (!order) return null;
 
   const stage = (order.stage === ON_HOLD ? order.heldFrom : order.stage) as PublicStage;
   const message = MESSAGES[stage];
   if (!message) throw new Error("An order has an unknown stage");
+  // Import checks the value.
+  const service = order.service as Service;
+  const status = { reference: order.reference, service, stage, updatedOn: order.stageSince, message };
+  if (order.stage !== ON_HOLD || order.holdReasonType !== "CUSTOMER" || !order.holdReason) return status;
+
+  const dueDate = dueDateFor(order.receivedOn, service);
+  const rejected = isRejected(order, dueDate, today);
   return {
-    reference: order.reference,
-    // Import checks the value.
-    service: order.service as Service,
-    stage,
-    updatedOn: order.stageSince,
-    message,
+    ...status,
+    updatedOn: rejected ? rejectedOn(dueDate) : order.stageSince,
+    message: rejected
+      ? "Your order was rejected because the problem below wasn’t fixed in time."
+      : "Your order is on hold. We need something from you before we can continue.",
+    hold: { reason: order.holdReason, fixBy: order.stageSince <= dueDate ? dueDate : null, rejected },
   };
 }

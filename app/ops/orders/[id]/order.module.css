@@ -35,6 +35,7 @@
 
 .top h1 { padding-left: 0.25rem; font-size: 2.75rem; line-height: 3.25rem; letter-spacing: -0.017em; overflow-wrap: anywhere; outline: none; }
 .heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-width: 0; }
+.duplicate { padding: 0.25rem 0.875rem; border-radius: 0.5rem; background: var(--amber); color: #713700; font-size: 1.3125rem; font-weight: 600; line-height: 1.75rem; }
 .heading h1 { color: var(--ink); white-space: normal; }
 .actions { display: flex; gap: 1rem; }
 .actions button { min-width: 10rem; min-height: max(3rem, 44px); font-size: 1.4375rem; }
@@ -65,6 +66,7 @@
 }
 
 .chip[data-held="true"] { background: var(--amber); color: #713700; }
+.chip[data-rejected="true"] { background: var(--late-fill); color: #8f0507; }
 
 .hold {
   display: flex;
@@ -82,7 +84,10 @@
 }
 
 .hold svg { color: #bd7200; }
+.hold[data-rejected="true"] { background: var(--late-fill); color: #5c0a0c; }
+.hold[data-rejected="true"] svg { color: var(--late); }
 .hold strong { font-weight: 680; }
+.type { flex: none; margin-left: auto; padding: 0 0.75rem; border-radius: 0.5rem; background: white; font-size: 1.25rem; white-space: nowrap; }
 .steps { margin: 1.5rem 1.375rem 0; }
 
 .card { padding: 1rem 1.75rem 1.125rem; }
@@ -125,4 +130,8 @@
   .steps { margin: 1.25rem 0 0; }
 }
 
-@media (max-width: 560px) { .steps { margin-left: 0.5rem; } }
+@media (max-width: 560px) {
+  .steps { margin-left: 0.5rem; }
+  .hold { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 0.375rem 0.75rem; padding-block: 0.625rem; }
+  .type { grid-column: 2; justify-self: start; margin: 0; }
+}

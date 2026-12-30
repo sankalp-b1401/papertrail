@@ -84,7 +84,7 @@ describe("a matching reference and email", () => {
   test("a hold made by staff is never mentioned", async () => {
     const { id } = await testDb.db.order.findUniqueOrThrow({ where: { reference: "PT-1003" } });
     const change = { actor: "Ravi", today: "2027-01-11" };
-    await performAction(testDb.db, id, { action: "hold", actor: change.actor, expectedVersion: 0, reason: "Fee unpaid" }, change.today);
+    await performAction(testDb.db, id, { action: "hold", actor: change.actor, expectedVersion: 0, reason: "Fee unpaid", reasonType: "INTERNAL" }, change.today);
     const held = await look("PT-1003", "mei.tanaka@example.com");
     expect(JSON.parse(held.text)).toEqual({
       reference: "PT-1003",
@@ -94,7 +94,7 @@ describe("a matching reference and email", () => {
       message: "We’ve received your order.",
     });
     expect(held.text).not.toMatch(/hold|held|Ravi|Fee unpaid/i);
-    await performAction(testDb.db, id, { action: "resume", actor: change.actor, expectedVersion: 1, reason: null }, change.today);
+    await performAction(testDb.db, id, { action: "resume", actor: change.actor, expectedVersion: 1, reason: null, reasonType: null }, change.today);
     // Resuming on the same day changes nothing that the customer can see.
     expect(await look("PT-1003", "mei.tanaka@example.com")).toEqual(held);
   });

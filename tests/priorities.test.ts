@@ -7,7 +7,7 @@ const TODAY = "2027-01-11";
 type Order = Parameters<typeof sortByPriority>[0][number];
 
 function order(reference: string, change: Partial<Order> = {}): Order {
-  return { reference, stage: "RECEIVED", receivedOn: "2027-01-05", dueDate: "2027-01-20", neededBy: null, ...change };
+  return { reference, stage: "RECEIVED", flag: "ON_TRACK", receivedOn: "2027-01-05", dueDate: "2027-01-20", neededBy: null, ...change };
 }
 
 function ranked(orders: Order[], today = TODAY) {
@@ -15,7 +15,7 @@ function ranked(orders: Order[], today = TODAY) {
 }
 
 test("the 12 sample orders are arranged as agreed", () => {
-  const orders = sample.map((row) => toListItem({ id: row.reference, version: 0, ...row }, TODAY));
+  const orders = sample.map((row) => toListItem({ id: row.reference, version: 0, holdReasonType: null, ...row }, TODAY));
   expect(ranked(orders)).toEqual([
     "PT-1002", // due today
     "PT-1001", "PT-1010", "PT-1012", // late

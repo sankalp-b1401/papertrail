@@ -9,8 +9,10 @@ export type Move = {
  * The moves an order can make from its saved stage. The page uses this to build
  * its menu and the server uses it to decide. Values come from the database as
  * plain text, so anything unexpected gives no moves instead of a wrong one.
+ * A rejected order is final.
  */
-export function allowedMoves(stage: string, heldFrom: string | null): Move[] {
+export function allowedMoves(stage: string, heldFrom: string | null, rejected: boolean): Move[] {
+  if (rejected) return [];
   if (stage === ON_HOLD) {
     const returnTo = HOLDABLE_STAGES.find((value) => value === heldFrom);
     return returnTo ? [{ action: "resume", toStage: returnTo }] : [];

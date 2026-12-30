@@ -81,6 +81,6 @@ test.each([
   ["LOST", null, []],
 ] as const)("moves from %s (held from %s)", (stage, heldFrom, expected) => {
   expect(
-    allowedMoves(stage, heldFrom).map((move) => `${move.action} ${move.toStage}`),
+    allowedMoves(stage, heldFrom, false).map((move) => `${move.action} ${move.toStage}`),
   ).toEqual(expected);
 });

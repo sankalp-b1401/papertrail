@@ -128,6 +128,11 @@
 }
 
 .message { color: var(--ink); font-size: 1.875rem; font-weight: 560; line-height: 2.375rem; }
+.chip[data-tone="held"] { background: var(--amber); color: #713700; }
+.hold { margin: 1rem 0; padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: var(--amber); color: var(--amber-ink); font-size: 1.5625rem; line-height: 2.125rem; overflow-wrap: anywhere; white-space: pre-line; }
+.chip[data-tone="rejected"] { background: var(--late-fill); color: #8f0507; }
+.hold[data-tone="rejected"] { background: var(--late-fill); color: #5c0a0c; }
+.hold strong { font-weight: 680; }
 .updated { margin-top: 0.25rem; color: var(--muted); font-size: 1.5625rem; line-height: 2rem; }
 
 .content > button { min-height: max(4.5625rem, 44px); border-radius: 1.125rem; background: #016150; font-size: 1.8438rem; font-weight: 680; }

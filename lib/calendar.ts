@@ -1,6 +1,6 @@
 import type { Service, Stage } from "./orders";
 
-export const FLAGS = ["LATE", "AT_RISK", "ON_TRACK", "DELIVERED"] as const;
+export const FLAGS = ["LATE", "AT_RISK", "ON_TRACK", "DELIVERED", "REJECTED"] as const;
 export type Flag = (typeof FLAGS)[number];
 
 /** Working days each service may take. */
@@ -38,7 +38,10 @@ export function dueDateFor(receivedOn: string, service: Service) {
   return addWorkingDays(receivedOn, TARGET_DAYS[service]);
 }
 
-/** A hold does not pause the deadline, so only Delivered changes the answer. */
+/**
+ * A hold does not pause the deadline, so only Delivered changes the answer here.
+ * toListItem checks for Rejected first, because that needs the hold as well.
+ */
 export function flagFor(stage: Stage, dueDate: string, today: string): Flag {
   if (stage === "DELIVERED") return "DELIVERED";
   // YYYY-MM-DD text sorts in date order.

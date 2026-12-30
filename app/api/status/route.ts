@@ -1,3 +1,4 @@
+import { getToday } from "../../../lib/business-date";
 import { getDb } from "../../../lib/db";
 import { findPublicStatus, NO_MATCH } from "../../../lib/public-status";
 import { respond } from "../respond";
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const status = await findPublicStatus(getDb(), reference, email);
+    const status = await findPublicStatus(getDb(), reference, email, getToday());
     return status ? respond(status) : respond({ error: NO_MATCH }, 404);
   } catch {
     // The error could quote the customer's details, so it is not logged.

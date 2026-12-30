@@ -20,7 +20,7 @@ vi.mock("../app/ops/use-saved-data", () => ({ useSavedData: () => screen.list })
 vi.mock("../app/ops/orders/[id]/use-order", () => ({ useOrder: () => screen.order }));
 
 const TODAY = "2027-01-11";
-const items = orders.map((order) => toListItem({ id: `id-${order.reference}`, version: 0, ...order }, TODAY));
+const items = orders.map((order) => toListItem({ id: `id-${order.reference}`, version: 0, holdReasonType: null, ...order }, TODAY));
 
 function showList(list: OrderListItem[] | null, state = {}) {
   const data = list && { today: TODAY, orders: list };
@@ -32,7 +32,7 @@ function details(reference: string, change: Partial<OrderDetails> = {}): OrderDe
   const item = items.find((order) => order.reference === reference);
   if (!row || !item) throw new Error(`No order ${reference}`);
   const { customerName, email, receivedOn, neededBy, stageSince, holdReason } = row;
-  return { ...item, customerName, email, receivedOn, neededBy, stageSince, holdReason, lastEventSequence: 0, ...change };
+  return { ...item, customerName, email, receivedOn, neededBy, stageSince, holdReason, holdReasonType: null, lastEventSequence: 0, ...change };
 }
 
 function showOrder(order: OrderDetails | null, state = {}) {
@@ -192,9 +192,10 @@ describe("the history on the order page", () => {
     actor: "Asha",
     atUtc: "2027-01-11T09:00:00.000Z",
     reason: "Waiting",
+    reasonType: "INTERNAL",
   };
   const show = (events: HistoryEvent[]) =>
-    render(OrderHistory, { orderId: "one", receivedOn: "2027-01-07", events, busy: false, failed: false, onRetry: () => {} });
+    render(OrderHistory, { orderId: "one", receivedOn: "2027-01-07", rejectedOn: null, events, busy: false, failed: false, onRetry: () => {} });
 
   test("shows markup typed into a name or reason as text and never runs it", () => {
     const html = show([{ ...event, actor: "<b>Asha</b>", reason: "<script>alert(1)</script>" }]);
@@ -203,11 +204,11 @@ describe("the history on the order page", () => {
   });
 
   test("lists the newest change first and the day it was received last", () => {
-    const resumed: HistoryEvent = { ...event, sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", reason: null };
+    const resumed: HistoryEvent = { ...event, sequence: 2, action: "resume", fromStage: "ON_HOLD", toStage: "RECEIVED", reason: null, reasonType: null };
     const entries = all(show([resumed, event]), "li");
     expect(entries).toHaveLength(3);
     expect(entries[0]).toMatch(/^Resumed to Received/);
-    expect(entries[1]).toMatch(/^Put on hold.*Reason: Waiting$/);
+    expect(entries[1]).toMatch(/^Put on hold.*Reason \(Internal\): Waiting$/);
     expect(entries[2]).toBe("Received System · 7 Jan 2027");
   });
 });

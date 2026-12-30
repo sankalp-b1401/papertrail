@@ -11,6 +11,7 @@ export type OrderChange = {
     stageSince: string;
     heldFrom: string | null;
     holdReason: string | null;
+    holdReasonType: string | null;
   };
   event: {
     action: string;
@@ -18,6 +19,7 @@ export type OrderChange = {
     actor: string;
     atUtc: Date;
     reason: string | null;
+    reasonType: string | null;
   };
 };
 
@@ -51,7 +53,7 @@ function assertUsable({ orderId, expectedVersion, next }: OrderChange) {
       "expectedVersion must be a whole number, 0 or higher",
     );
   }
-  for (const field of ["stage", "stageSince", "heldFrom", "holdReason"] as const) {
+  for (const field of ["stage", "stageSince", "heldFrom", "holdReason", "holdReasonType"] as const) {
     if (next[field] === undefined) {
       throw new InvalidOrderChangeError(`next.${field} is missing`);
     }
@@ -81,6 +83,7 @@ export async function changeOrder(
           stageSince: next.stageSince,
           heldFrom: next.heldFrom,
           holdReason: next.holdReason,
+          holdReasonType: next.holdReasonType,
           version: { increment: 1 },
           lastEventSequence: { increment: 1 },
         },
@@ -103,6 +106,7 @@ export async function changeOrder(
         actor: event.actor,
         atUtc: event.atUtc,
         reason: event.reason,
+        reasonType: event.reasonType,
       },
     });
     return { order, event: savedEvent };

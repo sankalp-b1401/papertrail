@@ -53,7 +53,7 @@ function card(status: PublicStatus) {
 async function change(reference: string, action: ActionRequest["action"], today: string) {
   const { id, version } = await testDb.db.order.findUniqueOrThrow({ where: { reference } });
   const reason = action === "hold" ? "Fee unpaid" : null;
-  await performAction(testDb.db, id, { action, actor: "Ravi", expectedVersion: version, reason }, today);
+  await performAction(testDb.db, id, { action, actor: "Ravi", expectedVersion: version, reason, reasonType: reason && "INTERNAL" }, today);
 }
 
 describe("what a customer can learn about a hold", () => {
@@ -78,10 +78,10 @@ describe("what a customer can learn about a hold", () => {
   test.each([
     ["landing", GeneralHelp, "What is PaperTrail?"],
     ["status", TrackingHelp, "What does each stage mean?"],
-  ])("the help on the %s page does not mention holds", (_name, Content, heading) => {
+  ])("the help on the %s page says nothing about a real hold", (_name, Content, heading) => {
     const html = renderToStaticMarkup(createElement(Content));
     expect(html).toContain(heading);
-    expect(html).not.toMatch(SECRETS);
+    expect(html).not.toMatch(/internal|passport|unreadable|unpaid|ravi/i);
   });
 });
 
