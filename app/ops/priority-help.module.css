@@ -1,0 +1,92 @@
+.note { padding: 0.625rem 1rem; border-radius: 0.625rem; background: #f4f6f7; }
+
+/*
+ * Left to right: the questions, the priority each answer leads to, and how ties
+ * are settled. Row heights are fixed so that every line meets its shape.
+ */
+.chart {
+  --line: #5f827c;
+  --shape: 5.5rem;
+  --step: 4rem;
+  --gap: 2rem;
+  display: grid;
+  grid-template-columns: 2rem 18.5rem 5rem minmax(0, 1fr) 4.5rem 18.5rem;
+  grid-template-rows:
+    2.5rem var(--shape) var(--gap) var(--shape) var(--gap) var(--shape) var(--gap) var(--step)
+    1rem var(--shape) var(--gap) var(--step);
+  align-items: center;
+  margin: 0.75rem 0 0;
+  font-size: 1.4375rem;
+  line-height: 1.6875rem;
+}
+
+.chart h3 { align-self: start; margin: 0; font-size: 1.4375rem; line-height: 1.75rem; text-align: center; }
+.askHead, .question, .step, .down, .skip { grid-column: 2; }
+.resultHead, .result { grid-column: 4; }
+.tieHead { grid-row: 1; grid-column: 6; }
+
+.question, .question::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.question { position: relative; display: grid; place-items: center; height: var(--shape); background: var(--primary); color: var(--brand-ink); font-weight: 640; text-align: center; }
+.question::before { content: ""; position: absolute; inset: 2px 6px; background: var(--mint); }
+.question span { position: relative; }
+
+.step, .answer { display: grid; place-items: center; height: var(--step); padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 0.75rem; background: white; color: var(--brand-ink); font-weight: 600; text-align: center; }
+
+.result { display: flex; align-items: center; gap: 0.875rem; height: var(--step); padding: 0 1rem; border: 2px solid var(--primary); border-radius: 0.75rem; background: white; }
+.result strong, .result div span { display: block; }
+.result div span { color: var(--muted); }
+.rank { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--primary); color: white; font-weight: 700; }
+.result[data-priority="ON_HOLD"], .result[data-priority="DELIVERED"] { border: 1px solid var(--edge); }
+.result[data-priority="ON_HOLD"] .rank, .result[data-priority="DELIVERED"] .rank { background: #5d6b73; }
+
+/* Lines (::before) and arrowheads (::after) */
+.across, .down, .up, .branch, .bracket { position: relative; color: var(--muted); font-size: 1.3125rem; font-weight: 600; }
+.across::before, .across::after, .down::before, .down::after, .up::before, .up::after,
+.branch::before, .branch::after, .bracket::before, .bracket::after { content: ""; position: absolute; }
+.across::after, .down::after, .up::after, .branch::after, .bracket::after { width: 8px; height: 10px; background: var(--line); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+.across { grid-column: 3; height: var(--step); padding-top: 0.0625rem; text-align: center; }
+.across::before { top: calc(50% - 1px); right: 6px; left: 0; height: 2px; background: var(--line); }
+.across::after { top: calc(50% - 5px); right: 0; }
+
+.down, .up { display: block; height: var(--gap); padding-left: calc(50% + 0.875rem); line-height: 1.8125rem; }
+.down::before, .up::before { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; background: var(--line); }
+.down::after { bottom: -1px; left: calc(50% - 4px); rotate: 90deg; }
+.up::after { top: -1px; left: calc(50% - 4px); rotate: -90deg; }
+
+/* "No" to the first question skips down to "On hold?" along the left side. */
+.branch { grid-row: 2 / 11; grid-column: 1; align-self: stretch; padding: calc(var(--shape) / 2 + 0.375rem) 0 0 0.5rem; }
+.branch::before { inset: calc(var(--shape) / 2 - 1px) 0 calc(var(--shape) / 2 - 1px) 0; border: 2px solid var(--line); border-right: 0; border-radius: 0.625rem 0 0 0.625rem; }
+.branch::after { right: 0; bottom: calc(var(--shape) / 2 - 5px); }
+
+/* Gathers all five priorities and leads to the tie-break. */
+.bracket { grid-row: 4 / 13; grid-column: 5; align-self: stretch; }
+.bracket::before { inset: calc(var(--shape) / 2 - 1px) 50% calc(var(--step) / 2 - 1px) 0.375rem; border: 2px solid var(--line); border-left: 0; border-radius: 0 0.625rem 0.625rem 0; }
+.bracket::after { top: calc(50% - 5px); right: 0; left: 50%; width: auto; clip-path: polygon(0 4px, calc(100% - 8px) 4px, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, calc(100% - 8px) 6px, 0 6px); }
+.tie { grid-row: 4 / 13; grid-column: 6; }
+
+/* The tie-break moves below the priorities. */
+@media (max-width: 860px) {
+  .chart {
+    grid-template-columns: 1.5rem 17rem 4.5rem minmax(0, 1fr);
+    grid-template-rows:
+      2.5rem var(--shape) var(--gap) var(--shape) var(--gap) var(--shape) var(--gap) var(--step)
+      1rem var(--shape) var(--gap) var(--step) 3rem auto auto;
+  }
+
+  .bracket { grid-row: 13; grid-column: 1 / -1; }
+  .bracket::before { inset: 0.5rem auto 0.375rem calc(50% - 1px); width: 2px; border: 0; border-radius: 0; background: var(--line); }
+  .bracket::after { top: auto; right: auto; bottom: 0.25rem; left: calc(50% - 4px); width: 8px; clip-path: polygon(0 0, 100% 50%, 0 100%); rotate: 90deg; }
+  .chart .tieHead { grid-row: 14; grid-column: 1 / -1; margin-bottom: 0.75rem; }
+  .tie { grid-row: 15; grid-column: 1 / -1; justify-self: center; width: 18.5rem; }
+}
+
+@media (max-width: 560px) {
+  .chart { --shape: 7rem; --step: 6.25rem; grid-template-columns: 1rem 11.75rem 3.25rem minmax(0, 1fr); font-size: 1.3125rem; line-height: 1.5rem; }
+  .question:not(.tie *) span { max-width: 6rem; }
+  .question::before { inset: 2px 4px; }
+  .result { gap: 0.5rem; padding: 0 0.5rem; }
+  .rank { width: 1.875rem; height: 1.875rem; }
+  .branch { padding-left: 0.375rem; }
+  .tie { --shape: 5.5rem; --step: 3.5rem; }
+}

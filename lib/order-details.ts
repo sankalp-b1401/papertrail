@@ -5,9 +5,6 @@ import { LIST_COLUMNS, type OrderListItem, toListItem } from "./order-list";
 export type OrderDetails = OrderListItem & {
   customerName: string;
   email: string;
-  receivedOn: string;
-  /** When the customer says they need it. It does not affect the due date. */
-  neededBy: string | null;
   stageSince: string;
   holdReason: string | null;
   /** The number of the newest history event, or 0 if there is none. */
@@ -25,7 +22,6 @@ export async function findOrderDetails(
       ...LIST_COLUMNS,
       customerName: true,
       email: true,
-      neededBy: true,
       stageSince: true,
       holdReason: true,
       lastEventSequence: true,
@@ -36,8 +32,6 @@ export async function findOrderDetails(
       ...toListItem(row, today),
       customerName: row.customerName,
       email: row.email,
-      receivedOn: row.receivedOn,
-      neededBy: row.neededBy,
       stageSince: row.stageSince,
       holdReason: row.holdReason,
       lastEventSequence: row.lastEventSequence,

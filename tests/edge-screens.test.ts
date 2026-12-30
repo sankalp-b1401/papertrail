@@ -63,16 +63,25 @@ function all(html: string, tag: string) {
 beforeEach(() => showList(items));
 
 describe("the order list when it opens", () => {
-  test("shows the first 8 of 12 orders and the right number on every tab", () => {
+  test("shows the first 10 of 12 orders and the right number on every tab", () => {
     const html = render(OrderList, {});
     const text = textOf(html);
-    expect(text).toContain("1–8 of 12 orders");
+    expect(text).toContain("1–10 of 12 orders");
     expect([...html.matchAll(/aria-label="Open (PT-\d+)"/g)].map((match) => match[1])).toEqual([
       "PT-1001", "PT-1002", "PT-1003", "PT-1004", "PT-1005", "PT-1006", "PT-1007", "PT-1008",
+      "PT-1009", "PT-1010",
     ]);
     expect(all(html, "button")).toEqual(
       expect.arrayContaining(["All 12", "Late 4", "At risk 4", "On hold 2", "Delivered 1"]),
     );
+  });
+
+  test("shows when each order came in and when the customer needs it, or a dash", () => {
+    const html = render(OrderList, {});
+    const cells = (label: string) =>
+      [...html.matchAll(new RegExp(`<td[^>]*data-label="${label}"[^>]*>(.*?)</td>`, "gs"))].map((match) => textOf(match[1]));
+    expect(cells("Submitted").slice(0, 3)).toEqual(["24 Dec 2026", "31 Dec 2026", "07 Jan 2027"]);
+    expect(cells("Needed by").slice(0, 3)).toEqual(["– Not specified", "13 Jan 2027", "– Not specified"]);
   });
 
   test("shows a single order without a range or page buttons", () => {

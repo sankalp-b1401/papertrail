@@ -215,7 +215,7 @@ describe("with the real endpoints", () => {
     const list = await (await GET_LIST(new Request("http://localhost/api/orders"))).json();
     for (const order of list.orders) {
       expect(Object.keys(order).sort()).toEqual([
-        "dueDate", "flag", "heldFrom", "id", "reference", "service", "stage", "version",
+        "dueDate", "flag", "heldFrom", "id", "neededBy", "receivedOn", "reference", "service", "stage", "version",
       ]);
     }
     const status = await POST_STATUS(

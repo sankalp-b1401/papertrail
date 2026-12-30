@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import type { Flag } from "../../lib/calendar";
 import { FLAG_LABELS, formatDate, SERVICE_LABELS, STAGE_LABELS } from "../../lib/labels";
 import type { OrderListItem, OrderListResponse } from "../../lib/order-list";
 import { normalizeReference, ON_HOLD, type Stage, STORED_STAGES } from "../../lib/orders";
+import { type Priority, priorityOf, sortByPriority } from "../../lib/priorities";
 import { Icon } from "../ui-icon";
 import { CopyReference } from "./copy-reference";
 import { DeadlineFilter } from "./deadline-filter";
 import styles from "./ops.module.css";
+import { PriorityHelp } from "./priority-help";
 import { StageMenu } from "./stage-menu";
 import { useSavedData } from "./use-saved-data";
 import { useStageChange } from "./use-stage-change";
 
-const PAGE_SIZE = 8;
+/** The operations lead has time for 10 orders a day, so they fit on the first page. */
+const PAGE_SIZE = 10;
 
 type Filters = { flags: Flag[]; stage: Stage | ""; search: string };
 const NO_FILTERS: Filters = { flags: [], stage: "", search: "" };
@@ -27,11 +30,11 @@ function matches(order: OrderListItem, { flags, stage, search }: Filters) {
   );
 }
 
-/** Earliest due date first. A delivered order needs no more work, so it goes last. */
-function byPriority(a: OrderListItem, b: OrderListItem) {
-  const delivered = Number(a.flag === "DELIVERED") - Number(b.flag === "DELIVERED");
-  return delivered || a.dueDate.localeCompare(b.dueDate);
-}
+/** Separates the orders that nobody can work on now while the list is sorted by priority. */
+const HEADINGS: Partial<Record<Priority, string>> = {
+  ON_HOLD: "On hold: check whether these can resume",
+  DELIVERED: "Delivered: nothing left to do",
+};
 
 export function OrderList() {
   const [filters, setFilters] = useState(NO_FILTERS);
@@ -45,9 +48,9 @@ export function OrderList() {
   const { data, busy, failed, refresh } = useSavedData<OrderListResponse>("/api/orders");
   const stageChange = useStageChange({ busy, refresh, fallbackFocus: summaryRef });
   const all = data?.orders;
-  const orders = all?.filter((order) => matches(order, filters));
+  const matching = all?.filter((order) => matches(order, filters));
   // Otherwise the list keeps the order it arrived in.
-  if (priorityFirst) orders?.sort(byPriority);
+  const orders = priorityFirst && data && matching ? sortByPriority(matching, data.today) : matching;
 
   const pageCount = Math.max(1, Math.ceil((orders?.length ?? 0) / PAGE_SIZE));
   // A change can shorten the list while its last page is open.
@@ -104,6 +107,18 @@ export function OrderList() {
     if (nextPage >= 1 && nextPage <= pageCount) setPage(nextPage);
   }
 
+  /** Repeated at the top of a page that starts inside a group. */
+  function headingAbove(order: OrderListItem, previous: OrderListItem | undefined) {
+    if (!priorityFirst || !data) return null;
+    const heading = HEADINGS[priorityOf(order, data.today)];
+    if (!heading || (previous && HEADINGS[priorityOf(previous, data.today)] === heading)) return null;
+    return (
+      <tr role="row" className={styles.group}>
+        <th role="rowheader" scope="rowgroup" colSpan={8}>{heading}</th>
+      </tr>
+    );
+  }
+
   let summary = "Loading orders…";
   if (failed) summary = "Orders unavailable";
   if (orders && visible) {
@@ -117,18 +132,21 @@ export function OrderList() {
     <>
       <div className={styles.title}>
         <h1>Orders</h1>
-        <button
-          type="button"
-          className="button-primary"
-          aria-pressed={priorityFirst}
-          title={priorityFirst ? "Back to the regular order" : "Sort by the earliest due date"}
-          onClick={() => {
-            setPriorityFirst(!priorityFirst);
-            setPage(1);
-          }}
-        >
-          <Icon name="priorities" size={38} weight={1.6} /> Today’s priorities
-        </button>
+        <div className={styles.priorities}>
+          <button
+            type="button"
+            className="button-primary"
+            aria-pressed={priorityFirst}
+            title={priorityFirst ? "Back to the regular order" : "Show what to work on first"}
+            onClick={() => {
+              setPriorityFirst(!priorityFirst);
+              setPage(1);
+            }}
+          >
+            <Icon name="priorities" size={38} weight={1.6} /> Today’s priorities
+          </button>
+          <PriorityHelp />
+        </div>
       </div>
 
       {stageChange.notice}
@@ -220,39 +238,48 @@ export function OrderList() {
                   <th role="columnheader" scope="col">Reference</th>
                   <th role="columnheader" scope="col">Service</th>
                   <th role="columnheader" scope="col">Stage</th>
-                  <th role="columnheader" scope="col" aria-sort={priorityFirst ? "ascending" : undefined}>
-                    <span className={styles.sorted}>
-                      Due date {priorityFirst && <Icon name="up" size={24} weight={2} />}
-                    </span>
-                  </th>
+                  <th role="columnheader" scope="col">Submitted</th>
+                  <th role="columnheader" scope="col">Needed by</th>
+                  <th role="columnheader" scope="col">Due date</th>
                   <th role="columnheader" scope="col">Deadline</th>
                   <th role="columnheader" scope="col"><span className="visually-hidden">Open</span></th>
                 </tr>
               </thead>
               <tbody role="rowgroup">
-                {visible.map((order) => (
-                  <tr key={order.id} role="row">
-                    <th role="rowheader" scope="row">
-                      <CopyReference reference={order.reference} announce={announce}>
-                        <Link href={`/ops/orders/${order.id}`}>{order.reference}</Link>
-                      </CopyReference>
-                    </th>
-                    <td role="cell" data-label="Service">{SERVICE_LABELS[order.service]}</td>
-                    <td role="cell" data-label="Stage">
-                      <StageMenu order={order} onChoose={(move) => stageChange.choose(order, move)} />
-                    </td>
-                    <td role="cell" data-label="Due date" className={styles.date}>
-                      {formatDate(order.dueDate)}
-                    </td>
-                    <td role="cell" data-label="Deadline">
-                      <span className={styles.deadline} data-tone={order.flag}>{FLAG_LABELS[order.flag]}</span>
-                    </td>
-                    <td role="cell">
-                      <Link className={styles.open} href={`/ops/orders/${order.id}`} aria-label={`Open ${order.reference}`}>
-                        <Icon name="right" size={28} weight={2.2} />
-                      </Link>
-                    </td>
-                  </tr>
+                {visible.map((order, index) => (
+                  <Fragment key={order.id}>
+                    {headingAbove(order, visible[index - 1])}
+                    <tr role="row">
+                      <th role="rowheader" scope="row">
+                        <CopyReference reference={order.reference} announce={announce}>
+                          <Link href={`/ops/orders/${order.id}`}>{order.reference}</Link>
+                        </CopyReference>
+                      </th>
+                      <td role="cell" data-label="Service">{SERVICE_LABELS[order.service]}</td>
+                      <td role="cell" data-label="Stage">
+                        <StageMenu order={order} onChoose={(move) => stageChange.choose(order, move)} />
+                      </td>
+                      <td role="cell" data-label="Submitted" className={styles.date}>
+                        {formatDate(order.receivedOn)}
+                      </td>
+                      <td role="cell" data-label="Needed by" className={styles.date}>
+                        {order.neededBy ? formatDate(order.neededBy) : (
+                          <span><span aria-hidden="true">–</span><span className="visually-hidden">Not specified</span></span>
+                        )}
+                      </td>
+                      <td role="cell" data-label="Due date" className={styles.date}>
+                        {formatDate(order.dueDate)}
+                      </td>
+                      <td role="cell" data-label="Deadline">
+                        <span className={styles.deadline} data-tone={order.flag}>{FLAG_LABELS[order.flag]}</span>
+                      </td>
+                      <td role="cell">
+                        <Link className={styles.open} href={`/ops/orders/${order.id}`} aria-label={`Open ${order.reference}`}>
+                          <Icon name="right" size={28} weight={2.2} />
+                        </Link>
+                      </td>
+                    </tr>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

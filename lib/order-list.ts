@@ -10,7 +10,10 @@ export type OrderListItem = {
   service: Service;
   stage: Stage;
   heldFrom: Stage | null;
+  receivedOn: string;
   dueDate: string;
+  /** When the customer says they need it. It does not affect the due date. */
+  neededBy: string | null;
   flag: Flag;
 };
 
@@ -27,6 +30,7 @@ export const LIST_COLUMNS = {
   stage: true,
   heldFrom: true,
   receivedOn: true,
+  neededBy: true,
 } as const;
 
 type ListColumns = {
@@ -37,6 +41,7 @@ type ListColumns = {
   stage: string;
   heldFrom: string | null;
   receivedOn: string;
+  neededBy: string | null;
 };
 
 /** Due dates and flags are worked out on every read, so they never go stale. */
@@ -52,7 +57,9 @@ export function toListItem(row: ListColumns, today: string): OrderListItem {
     service,
     stage,
     heldFrom: row.heldFrom as Stage | null,
+    receivedOn: row.receivedOn,
     dueDate,
+    neededBy: row.neededBy,
     flag: flagFor(stage, dueDate, today),
   };
 }

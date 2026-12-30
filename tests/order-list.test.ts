@@ -68,7 +68,7 @@ test("returns only the agreed fields and is never cached", async () => {
   const { orders } = (await response.json()) as OrderListResponse;
   for (const order of orders) {
     expect(Object.keys(order).sort()).toEqual([
-      "dueDate", "flag", "heldFrom", "id", "reference", "service", "stage", "version",
+      "dueDate", "flag", "heldFrom", "id", "neededBy", "receivedOn", "reference", "service", "stage", "version",
     ]);
   }
 });
@@ -104,9 +104,11 @@ test.each([
 test.each([null, "2027-01-05", "2027-03-01"])(
   "a customer date of %s does not move the due date",
   async (neededBy) => {
-    const before = await list();
+    const deadlines = async () =>
+      (await list()).orders.map(({ reference, dueDate, flag }) => [reference, dueDate, flag]);
+    const before = await deadlines();
     await testDb.db.order.updateMany({ data: { neededBy } });
-    expect(await list()).toEqual(before);
+    expect(await deadlines()).toEqual(before);
   },
 );
 
