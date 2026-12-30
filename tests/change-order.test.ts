@@ -28,7 +28,7 @@ function createOrder(reference: string, version = 0) {
   });
 }
 
-const active = { stageSince: "2027-01-11", heldFrom: null, holdReason: null, holdReasonType: null };
+const active = { stageSince: "2027-01-11", heldFrom: null, holdReason: null, holdReasonType: null, rejectReason: null };
 // Every event uses the same instant, so only the sequence can order them.
 const atUtc = new Date("2027-01-11T09:00:00Z");
 
@@ -44,6 +44,7 @@ function holdChange(orderId: string, expectedVersion: number, actor = "Asha") {
       heldFrom: "RECEIVED",
       holdReason: "Scan unreadable",
       holdReasonType: "CUSTOMER",
+      rejectReason: null,
     },
     event: {
       action: "hold",
@@ -97,6 +98,7 @@ test("saves the new state and its event together", async () => {
     heldFrom: "RECEIVED",
     holdReason: "Scan unreadable",
     holdReasonType: "CUSTOMER",
+    rejectReason: null,
     version: 1,
     lastEventSequence: 1,
   });
@@ -284,7 +286,7 @@ describe("malformed values that types cannot stop at runtime", () => {
   );
 
   // Without this, a resume could silently keep the old hold details.
-  test.each(["stage", "stageSince", "heldFrom", "holdReason", "holdReasonType"])(
+  test.each(["stage", "stageSince", "heldFrom", "holdReason", "holdReasonType", "rejectReason"])(
     "rejects a new state with %s undefined",
     (field) =>
       expectNothingWritten((id) => {

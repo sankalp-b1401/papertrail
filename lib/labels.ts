@@ -8,6 +8,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
   ISSUED: "Issued",
   DELIVERED: "Delivered",
   ON_HOLD: "On hold",
+  REJECTED: "Rejected",
 };
 
 export const SERVICE_LABELS: Record<Service, string> = {
@@ -30,7 +31,7 @@ export const FLAG_LABELS: Record<Flag, string> = {
   REJECTED: "Rejected",
 };
 
-/** The saved stage of a rejected order is still "on hold", so staff see this instead. */
+/** An order whose hold ran out is still saved as on hold, so staff see this instead. */
 export function statusLabel({ stage, flag }: { stage: Stage; flag: Flag }) {
   return flag === "REJECTED" ? FLAG_LABELS.REJECTED : STAGE_LABELS[stage];
 }

@@ -13,6 +13,7 @@ type Props = {
 
 function moveLabel({ action, toStage }: Move) {
   if (action === "hold") return "Put on hold";
+  if (action === "reject") return "Reject order";
   if (action === "resume") return `Resume to ${STAGE_LABELS[toStage]}`;
   return STAGE_LABELS[toStage];
 }

@@ -12,6 +12,8 @@ datasource db {
 /// `id` is internal. `reference` is what staff and customers see.
 /// `version` detects stale writes. `lastEventSequence` numbers the history.
 /// They are separate because a write without an event changes only the version.
+/// `heldFrom` is the stage that a held or rejected order stopped at.
+/// `rejectReason` is shown to the customer. It is set only when staff reject an order.
 /// `holdReasonType` is null for a hold saved before types existed. Treat it as internal.
 model Order {
   id                String       @id @default(uuid())
@@ -26,6 +28,7 @@ model Order {
   heldFrom          String?
   holdReason        String?
   holdReasonType    String?
+  rejectReason      String?
   version           Int          @default(0)
   lastEventSequence Int          @default(0)
   events            OrderEvent[]

@@ -1,7 +1,7 @@
 import { dueDateFor, type Flag, flagFor } from "./calendar";
 import { DUPLICATE_COLUMNS, type DuplicateOf, findDuplicates } from "./duplicates";
 import type { PrismaClient } from "./generated/prisma/client";
-import { ON_HOLD, type Service, type Stage } from "./orders";
+import { REJECTED, type Service, type Stage } from "./orders";
 import { isRejected } from "./rejection";
 
 /** One row of the staff list. It has no customer details or hold reason. */
@@ -77,6 +77,14 @@ export function toListItem(
   };
 }
 
+/**
+ * Rejected finds both kinds. A hold that ran out is still saved as on hold, but
+ * it is no longer waiting, so On hold leaves it out.
+ */
+export function isAtStage({ stage, flag }: Pick<OrderListItem, "stage" | "flag">, wanted: Stage) {
+  return (flag === "REJECTED" ? REJECTED : stage) === wanted;
+}
+
 export async function listOrders(
   db: PrismaClient,
   today: string,
@@ -91,9 +99,7 @@ export async function listOrders(
   const orders = rows.map((row) => toListItem(row, today, duplicates.get(row.id)));
   return orders.filter(
     (order) =>
-      (!filters.stage || order.stage === filters.stage) &&
-      (!filters.flag || order.flag === filters.flag) &&
-      // A rejected order is saved as on hold, but it is no longer waiting.
-      !(filters.stage === ON_HOLD && order.flag === "REJECTED"),
+      (!filters.stage || isAtStage(order, filters.stage)) &&
+      (!filters.flag || order.flag === filters.flag),
   );
 }

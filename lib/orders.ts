@@ -9,11 +9,17 @@ export const STAGES = [
 
 export const ON_HOLD = "ON_HOLD";
 
+/**
+ * Rejected by staff. An order whose customer hold ran out keeps the saved stage
+ * ON_HOLD, so use isRejected() or the REJECTED flag to find both kinds.
+ */
+export const REJECTED = "REJECTED";
+
 /** An order can go on hold from any normal stage except Delivered. */
 export const HOLDABLE_STAGES = STAGES.slice(0, -1);
 
 /** Every value the stage column can hold. */
-export const STORED_STAGES = [...STAGES, ON_HOLD] as const;
+export const STORED_STAGES = [...STAGES, ON_HOLD, REJECTED] as const;
 export type Stage = (typeof STORED_STAGES)[number];
 
 /**

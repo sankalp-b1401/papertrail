@@ -14,6 +14,7 @@ const WORDING = {
   advance: { title: "Change stage", confirm: "Confirm change" },
   hold: { title: "Put order on hold", confirm: "Put on hold" },
   resume: { title: "Resume order", confirm: "Resume order" },
+  reject: { title: "Reject order", confirm: "Reject order" },
 } as const;
 
 type Props = {
@@ -50,6 +51,13 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
   const outcomeUnknown = useRef(false);
   const { title, confirm } = WORDING[move.action];
   const holding = move.action === "hold";
+  const rejecting = move.action === "reject";
+  const needsReason = holding || rejecting;
+  const hint = rejecting
+    ? "The customer will see this reason, exactly as you write it. A rejected order can’t be reopened."
+    : reasonType
+      ? REASON_HINTS[reasonType]
+      : "Choose a type to see who can read this.";
 
   useEffect(() => {
     if (!dialogRef.current?.open) dialogRef.current?.showModal();
@@ -90,7 +98,9 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
     const missing: Errors = {};
     if (!actor) missing.actor = "Enter your name.";
     if (holding && !reasonType) missing.reasonType = "Choose who this reason is for.";
-    if (holding && !reason) missing.reason = "Enter a reason for the hold.";
+    if (needsReason && !reason) {
+      missing.reason = `Enter a reason for the ${holding ? "hold" : "rejection"}.`;
+    }
     setErrors(missing);
     if (missing.actor) return actorRef.current?.focus();
     if (missing.reasonType) return typesRef.current?.querySelector("input")?.focus();
@@ -107,7 +117,8 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
           action: move.action,
           actor,
           expectedVersion: order.version,
-          ...(holding && { reason, reasonType }),
+          ...(needsReason && { reason }),
+          ...(holding && { reasonType }),
         }),
       });
       status = response.status;
@@ -222,9 +233,9 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
             {errors.reasonType && <p id="change-type-error">{errors.reasonType}</p>}
           </div>
         )}
-        {holding && (
+        {needsReason && (
           <div className={fields.field}>
-            <label htmlFor="change-reason">Reason for hold</label>
+            <label htmlFor="change-reason">{holding ? "Reason for hold" : "Reason for rejection"}</label>
             <textarea
               ref={reasonRef}
               id="change-reason"
@@ -236,7 +247,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
             />
             {errors.reason && <p id="change-reason-error">{errors.reason}</p>}
             <span id="change-reason-hint" className={styles.hint}>
-              <Icon name="eye" size={34} weight={1.6} /> {reasonType ? REASON_HINTS[reasonType] : "Choose a type to see who can read this."}
+              <Icon name="eye" size={34} weight={1.6} /> {hint}
             </span>
           </div>
         )}
@@ -255,7 +266,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
           >
             Cancel
           </button>
-          <button type="submit" className="button-primary" aria-disabled={saving}>
+          <button type="submit" className="button-primary" data-tone={rejecting ? "danger" : undefined} aria-disabled={saving}>
             {saving ? "Saving…" : confirm}
           </button>
         </div>

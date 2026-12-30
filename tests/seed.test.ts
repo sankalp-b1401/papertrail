@@ -86,6 +86,7 @@ describe("writing to the database", () => {
         heldFrom: null,
         holdReason: null,
         holdReasonType: null,
+        rejectReason: null,
       },
       event: {
         action: "advance",

@@ -12,7 +12,7 @@ export type HistoryEvent = {
   actor: string;
   /** The real time of the change, as an ISO instant in UTC. */
   atUtc: string;
-  /** Set for a hold only. It stays here after the order resumes. */
+  /** Set for a hold or a rejection. It stays here after the order resumes. */
   reason: string | null;
   /** Null for a hold saved before types existed, and for every other change. */
   reasonType: HoldReasonType | null;

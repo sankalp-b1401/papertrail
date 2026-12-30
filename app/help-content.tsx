@@ -65,7 +65,7 @@ export function TrackingHelp() {
         </div>
         <div>
           <dt>{FLAG_LABELS.REJECTED}</dt>
-          <dd>The problem wasn’t fixed by that date, so the order is closed.</dd>
+          <dd>The order is closed and won’t go any further. You’ll see the reason.</dd>
         </div>
       </dl>
     </>

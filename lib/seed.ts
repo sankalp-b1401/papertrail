@@ -6,7 +6,7 @@ import {
   normalizeReference,
   ON_HOLD,
   SERVICES,
-  STORED_STAGES,
+  STAGES,
 } from "./orders";
 
 export type SeedRow = {
@@ -61,7 +61,7 @@ function parseRow(input: unknown, position: number): SeedRow {
       : fail(field, "must be a real YYYY-MM-DD date");
   }
 
-  const stage = oneOf("stage", STORED_STAGES);
+  const stage = oneOf("stage", [...STAGES, ON_HOLD]);
   const held = stage === ON_HOLD;
   if (!held && row.heldFrom !== null) {
     fail("heldFrom", "must be null unless the order is on hold");

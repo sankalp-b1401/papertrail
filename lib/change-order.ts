@@ -12,6 +12,7 @@ export type OrderChange = {
     heldFrom: string | null;
     holdReason: string | null;
     holdReasonType: string | null;
+    rejectReason: string | null;
   };
   event: {
     action: string;
@@ -53,7 +54,8 @@ function assertUsable({ orderId, expectedVersion, next }: OrderChange) {
       "expectedVersion must be a whole number, 0 or higher",
     );
   }
-  for (const field of ["stage", "stageSince", "heldFrom", "holdReason", "holdReasonType"] as const) {
+  const fields = ["stage", "stageSince", "heldFrom", "holdReason", "holdReasonType", "rejectReason"] as const;
+  for (const field of fields) {
     if (next[field] === undefined) {
       throw new InvalidOrderChangeError(`next.${field} is missing`);
     }
@@ -84,6 +86,7 @@ export async function changeOrder(
           heldFrom: next.heldFrom,
           holdReason: next.holdReason,
           holdReasonType: next.holdReasonType,
+          rejectReason: next.rejectReason,
           version: { increment: 1 },
           lastEventSequence: { increment: 1 },
         },

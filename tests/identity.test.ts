@@ -294,6 +294,7 @@ describe.concurrent("upgrading a database that already has history", () => {
           ...row,
           // A hold from before reason types existed stays without one.
           holdReasonType: null,
+          rejectReason: null,
           lastEventSequence: counters[index],
         })),
       );

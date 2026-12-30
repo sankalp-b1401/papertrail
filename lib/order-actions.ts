@@ -9,8 +9,9 @@ export type ActionRequest = {
   action: Move["action"];
   actor: string;
   expectedVersion: number;
-  /** Both are set for a hold only. */
+  /** Set for a hold or a rejection. */
   reason: string | null;
+  /** Set for a hold only. A rejection reason is always shown to the customer. */
   reasonType: HoldReasonType | null;
 };
 
@@ -20,7 +21,7 @@ export class OrderNotFoundError extends Error {}
 /** The request is well formed, but the saved stage does not allow it. */
 export class MoveNotAllowedError extends Error {}
 
-const ACTIONS = ["advance", "hold", "resume"] as const;
+const ACTIONS = ["advance", "hold", "resume", "reject"] as const;
 
 function requiredText(value: unknown, field: string) {
   if (typeof value !== "string" || !value.trim()) {
@@ -41,7 +42,9 @@ export function parseActionRequest(body: unknown): ActionRequest {
     throw new InvalidActionError(`action must be one of ${ACTIONS.join(", ")}`);
   }
   const allowed = ["action", "actor", "expectedVersion"];
-  if (action === "hold") allowed.push("reason", "reasonType");
+  const needsReason = action === "hold" || action === "reject";
+  if (needsReason) allowed.push("reason");
+  if (action === "hold") allowed.push("reasonType");
   const unexpected = Object.keys(input).find((key) => !allowed.includes(key));
   if (unexpected !== undefined) {
     throw new InvalidActionError(`${unexpected} is not accepted for ${action}`);
@@ -66,7 +69,7 @@ export function parseActionRequest(body: unknown): ActionRequest {
     action,
     actor: requiredText(input.actor, "actor"),
     expectedVersion,
-    reason: action === "hold" ? requiredText(input.reason, "reason") : null,
+    reason: needsReason ? requiredText(input.reason, "reason") : null,
     reasonType,
   };
 }
@@ -111,16 +114,20 @@ export async function performAction(
     );
   }
 
-  const holding = move.toStage === ON_HOLD;
+  const holding = action === "hold";
+  const rejecting = action === "reject";
+  // A held order stopped at the stage it left, not at the hold.
+  const stoppedAt = saved.stage === ON_HOLD ? saved.heldFrom : saved.stage;
   return changeOrder(db, {
     orderId,
     expectedVersion,
     next: {
       stage: move.toStage,
       stageSince: today,
-      heldFrom: holding ? saved.stage : null,
+      heldFrom: holding || rejecting ? stoppedAt : null,
       holdReason: holding ? reason : null,
       holdReasonType: holding ? reasonType : null,
+      rejectReason: rejecting ? reason : null,
     },
     event: {
       action,

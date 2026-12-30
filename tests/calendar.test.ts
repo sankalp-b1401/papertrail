@@ -68,16 +68,17 @@ test("dates are written the way the interface shows them", () => {
 });
 
 test.each([
-  ["RECEIVED", null, ["advance DOCS_CHECKED", "hold ON_HOLD"]],
-  ["DOCS_CHECKED", null, ["advance SUBMITTED", "hold ON_HOLD"]],
-  ["SUBMITTED", null, ["advance ISSUED", "hold ON_HOLD"]],
-  ["ISSUED", null, ["advance DELIVERED", "hold ON_HOLD"]],
-  ["ON_HOLD", "DOCS_CHECKED", ["resume DOCS_CHECKED"]],
+  ["RECEIVED", null, ["advance DOCS_CHECKED", "hold ON_HOLD", "reject REJECTED"]],
+  ["DOCS_CHECKED", null, ["advance SUBMITTED", "hold ON_HOLD", "reject REJECTED"]],
+  ["SUBMITTED", null, ["advance ISSUED", "hold ON_HOLD", "reject REJECTED"]],
+  ["ISSUED", null, ["advance DELIVERED", "hold ON_HOLD", "reject REJECTED"]],
+  ["ON_HOLD", "DOCS_CHECKED", ["resume DOCS_CHECKED", "reject REJECTED"]],
   ["ON_HOLD", null, []],
   ["ON_HOLD", "DELIVERED", []],
   ["ON_HOLD", "ON_HOLD", []],
   ["ON_HOLD", "LOST", []],
   ["DELIVERED", null, []],
+  ["REJECTED", "RECEIVED", []],
   ["LOST", null, []],
 ] as const)("moves from %s (held from %s)", (stage, heldFrom, expected) => {
   expect(

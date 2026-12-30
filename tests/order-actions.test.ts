@@ -335,6 +335,7 @@ describe("order details", () => {
         heldFrom: "DOCS_CHECKED",
         holdReason: null,
         holdReasonType: null,
+        rejectReason: null,
         stageSince: "2026-12-29",
         receivedOn: "2026-12-23",
         dueDate: "2027-01-06",

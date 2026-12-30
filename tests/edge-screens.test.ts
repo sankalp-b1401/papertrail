@@ -32,7 +32,7 @@ function details(reference: string, change: Partial<OrderDetails> = {}): OrderDe
   const item = items.find((order) => order.reference === reference);
   if (!row || !item) throw new Error(`No order ${reference}`);
   const { customerName, email, receivedOn, neededBy, stageSince, holdReason } = row;
-  return { ...item, customerName, email, receivedOn, neededBy, stageSince, holdReason, holdReasonType: null, lastEventSequence: 0, ...change };
+  return { ...item, customerName, email, receivedOn, neededBy, stageSince, holdReason, holdReasonType: null, rejectReason: null, lastEventSequence: 0, ...change };
 }
 
 function showOrder(order: OrderDetails | null, state = {}) {
@@ -195,7 +195,7 @@ describe("the history on the order page", () => {
     reasonType: "INTERNAL",
   };
   const show = (events: HistoryEvent[]) =>
-    render(OrderHistory, { orderId: "one", receivedOn: "2027-01-07", rejectedOn: null, events, busy: false, failed: false, onRetry: () => {} });
+    render(OrderHistory, { orderId: "one", receivedOn: "2027-01-07", ranOutOn: null, events, busy: false, failed: false, onRetry: () => {} });
 
   test("shows markup typed into a name or reason as text and never runs it", () => {
     const html = show([{ ...event, actor: "<b>Asha</b>", reason: "<script>alert(1)</script>" }]);

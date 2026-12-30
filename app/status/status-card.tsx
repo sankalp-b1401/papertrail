@@ -15,9 +15,9 @@ type Props = {
 };
 
 export function StatusCard({ status, headingRef, onReset }: Props) {
-  const { hold } = status;
-  const tone = hold && (hold.rejected ? "rejected" : "held");
-  const label = hold?.rejected ? FLAG_LABELS.REJECTED : STAGE_LABELS[hold ? ON_HOLD : status.stage];
+  const { problem } = status;
+  const tone = problem && (problem.rejected ? "rejected" : "held");
+  const label = problem?.rejected ? FLAG_LABELS.REJECTED : STAGE_LABELS[problem ? ON_HOLD : status.stage];
   return (
     <Ticket kind="status" art={<Documents className={styles.documents} />}>
       <div>
@@ -31,11 +31,11 @@ export function StatusCard({ status, headingRef, onReset }: Props) {
       </div>
       <div>
         <p className={styles.message}>{status.message}</p>
-        {hold && (
+        {problem && (
           <div className={styles.hold} data-tone={tone}>
-            <p><strong>Reason:</strong> {hold.reason}</p>
-            {hold.fixBy && (
-              <p><strong>{hold.rejected ? "Needed by:" : "Fix this by:"}</strong> <time dateTime={hold.fixBy}>{formatShortDate(hold.fixBy)}</time></p>
+            <p><strong>Reason:</strong> {problem.reason}</p>
+            {problem.fixBy && (
+              <p><strong>{problem.rejected ? "Needed by:" : "Fix this by:"}</strong> <time dateTime={problem.fixBy}>{formatShortDate(problem.fixBy)}</time></p>
             )}
           </div>
         )}
@@ -43,7 +43,7 @@ export function StatusCard({ status, headingRef, onReset }: Props) {
           Last updated: <time dateTime={status.updatedOn}>{formatShortDate(status.updatedOn)}</time>
         </p>
       </div>
-      <ProgressSteps variant="customer" stage={hold ? ON_HOLD : status.stage} heldFrom={status.stage} rejected={hold?.rejected} />
+      <ProgressSteps variant="customer" stage={problem ? ON_HOLD : status.stage} heldFrom={status.stage} rejected={problem?.rejected} />
       <button type="button" className="button-primary" onClick={onReset}>
         Track another order
       </button>

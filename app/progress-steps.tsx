@@ -1,19 +1,19 @@
 import { STAGE_LABELS } from "../lib/labels";
-import { ON_HOLD, type Stage, STAGES } from "../lib/orders";
+import { ON_HOLD, REJECTED, type Stage, STAGES } from "../lib/orders";
 import styles from "./progress-steps.module.css";
 import { Icon } from "./ui-icon";
 
 type Props = {
   stage: Stage;
   heldFrom?: Stage | null;
-  /** The hold ran out, so the order stops here instead of waiting. */
+  /** The order stops here instead of waiting. */
   rejected?: boolean;
   variant: "customer" | "staff";
 };
 
 export function ProgressSteps({ stage, heldFrom = null, rejected = false, variant }: Props) {
   const held = stage === ON_HOLD;
-  const position = STAGES.findIndex((value) => value === (held ? heldFrom : stage));
+  const position = STAGES.findIndex((value) => value === (held || stage === REJECTED ? heldFrom : stage));
 
   return (
     <ol className={styles.steps} data-variant={variant} aria-label="Order progress">

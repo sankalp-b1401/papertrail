@@ -37,7 +37,9 @@
 .heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-width: 0; }
 .duplicate { padding: 0.25rem 0.875rem; border-radius: 0.5rem; background: var(--amber); color: #713700; font-size: 1.3125rem; font-weight: 600; line-height: 1.75rem; }
 .heading h1 { color: var(--ink); white-space: normal; }
-.actions { display: flex; gap: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+.actions button[data-tone="danger"] { border-color: var(--late); color: var(--late); }
+.actions button[data-tone="danger"]:hover { background: var(--late-fill); }
 .actions button { min-width: 10rem; min-height: max(3rem, 44px); font-size: 1.4375rem; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 588fr) minmax(0, 842fr); gap: 1.25rem; }
@@ -126,7 +128,7 @@
   .top { margin-top: 0.875rem; }
   .top h1 { padding: 0; font-size: 2.25rem; line-height: 1.2; }
   .actions { width: 100%; }
-  .actions button { flex: 1; min-width: 0; padding-inline: 0.75rem; }
+  .actions button { flex: 1; min-width: 40%; padding-inline: 0.75rem; }
   .steps { margin: 1.25rem 0 0; }
 }
 

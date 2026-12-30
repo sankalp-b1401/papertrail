@@ -10,15 +10,15 @@ import styles from "./order-history.module.css";
 type Props = {
   orderId: string;
   receivedOn: string;
-  /** The day a customer hold ran out, or null if the order is not rejected. */
-  rejectedOn: string | null;
+  /** The day a customer hold ran out, or null if none did. */
+  ranOutOn: string | null;
   events: HistoryEvent[] | undefined;
   busy: boolean;
   failed: boolean;
   onRetry: () => void;
 };
 
-export function OrderHistory({ orderId, receivedOn, rejectedOn, events, busy, failed, onRetry }: Props) {
+export function OrderHistory({ orderId, receivedOn, ranOutOn, events, busy, failed, onRetry }: Props) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   return (
@@ -47,7 +47,7 @@ export function OrderHistory({ orderId, receivedOn, rejectedOn, events, busy, fa
       {events && (
         <ol className={styles.timeline} reversed tabIndex={0} aria-labelledby="history-heading">
           {/* Worked out from the due date. There is no saved event. */}
-          {rejectedOn && (
+          {ranOutOn && (
             <li data-action="reject">
               <span className={styles.marker} aria-hidden="true">
                 <Icon name="close" size={22} weight={2.4} />
@@ -55,7 +55,7 @@ export function OrderHistory({ orderId, receivedOn, rejectedOn, events, busy, fa
               <div>
                 <div className={styles.headline}>
                   <strong>Rejected</strong>
-                  <span>System · <time dateTime={rejectedOn}>{formatShortDate(rejectedOn)}</time></span>
+                  <span>System · <time dateTime={ranOutOn}>{formatShortDate(ranOutOn)}</time></span>
                 </div>
                 <p>The customer didn’t fix the problem by the due date.</p>
               </div>
@@ -83,7 +83,7 @@ export function OrderHistory({ orderId, receivedOn, rejectedOn, events, busy, fa
                   </p>
                   {event.reason && (
                     <p className={styles.reason}>
-                      Reason ({HOLD_REASON_LABELS[event.reasonType ?? "INTERNAL"]}): {event.reason}
+                      Reason ({event.action === "reject" ? "Shown to customer" : HOLD_REASON_LABELS[event.reasonType ?? "INTERNAL"]}): {event.reason}
                     </p>
                   )}
                 </div>
@@ -110,12 +110,14 @@ export function OrderHistory({ orderId, receivedOn, rejectedOn, events, busy, fa
 
 function titleFor({ action, toStage }: HistoryEvent) {
   if (action === "hold") return "Put on hold";
+  if (action === "reject") return "Rejected";
   if (action === "resume") return `Resumed to ${STAGE_LABELS[toStage]}`;
   return `Moved to ${STAGE_LABELS[toStage]}`;
 }
 
 function iconFor({ action, toStage }: HistoryEvent): IconName {
   if (action === "hold") return "pause";
+  if (action === "reject") return "close";
   if (action === "resume") return "play";
   if (toStage === "SUBMITTED") return "document";
   if (toStage === "ISSUED") return "POLICE_CERT";

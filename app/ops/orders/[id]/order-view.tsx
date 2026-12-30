@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { FLAG_LABELS, formatDate, HOLD_REASON_LABELS, STAGE_LABELS, statusLabel } from "../../../../lib/labels";
 import { allowedMoves, type Move } from "../../../../lib/moves";
-import { ON_HOLD, type Stage } from "../../../../lib/orders";
-import { rejectedOn } from "../../../../lib/rejection";
+import { ON_HOLD, REJECTED, type Stage } from "../../../../lib/orders";
+import { ranOutOn } from "../../../../lib/rejection";
 import { formatShortDate, SERVICE_TITLES } from "../../../format";
 import { ProgressSteps } from "../../../progress-steps";
 import { Icon } from "../../../ui-icon";
@@ -26,6 +26,7 @@ const ADVANCE_LABELS: Partial<Record<Stage, string>> = {
 
 function moveLabel({ action, toStage }: Move) {
   if (action === "hold") return "Put on hold";
+  if (action === "reject") return "Reject order";
   if (action === "resume") return "Resume order";
   return ADVANCE_LABELS[toStage] ?? STAGE_LABELS[toStage];
 }
@@ -46,7 +47,9 @@ export function OrderView({ id }: { id: string }) {
   // The main action comes last, on the right.
   const moves = order && !inconsistent ? allowedMoves(order.stage, order.heldFrom, rejected).reverse() : [];
   const held = order?.stage === ON_HOLD;
-  const since = order && (rejected ? rejectedOn(order.dueDate) : order.stageSince);
+  // Null unless a customer hold ran out. Nobody saved that rejection, so its date is worked out.
+  const ranOut = order && rejected && order.stage !== REJECTED ? ranOutOn(order.dueDate) : null;
+  const since = order && (ranOut ?? order.stageSince);
 
   function retry() {
     stageChange.reload();
@@ -90,7 +93,8 @@ export function OrderView({ id }: { id: string }) {
               <button
                 key={move.action}
                 type="button"
-                className={move.action === "hold" ? "button-secondary" : "button-primary"}
+                className={move.action === "hold" || move.action === "reject" ? "button-secondary" : "button-primary"}
+                data-tone={move.action === "reject" ? "danger" : undefined}
                 // Locked while the saved stage is being checked. It keeps its focus.
                 aria-disabled={busy}
                 onClick={() => {
@@ -152,14 +156,16 @@ export function OrderView({ id }: { id: string }) {
               </span>
               {since && <p>Since <time dateTime={since}>{formatShortDate(since)}</time></p>}
             </div>
-            {held && (
+            {(held || rejected) && (
               <p className={detail.hold} data-rejected={rejected}>
                 <Icon name="alert" size={28} weight={1.7} />
                 <span>
-                  <strong>{rejected ? "Not fixed by the due date:" : "Hold reason:"}</strong>{" "}
-                  {order.holdReason ?? "Reason unavailable"}
+                  <strong>{ranOut ? "Not fixed by the due date:" : rejected ? "Rejection reason:" : "Hold reason:"}</strong>{" "}
+                  {order.rejectReason ?? order.holdReason ?? "Reason unavailable"}
                 </span>
-                <span className={detail.type}>{HOLD_REASON_LABELS[order.holdReasonType ?? "INTERNAL"]}</span>
+                <span className={detail.type}>
+                  {held ? HOLD_REASON_LABELS[order.holdReasonType ?? "INTERNAL"] : "Shown to customer"}
+                </span>
               </p>
             )}
             <div className={detail.steps}>
@@ -192,7 +198,7 @@ export function OrderView({ id }: { id: string }) {
           <OrderHistory
             orderId={order.id}
             receivedOn={order.receivedOn}
-            rejectedOn={rejected ? rejectedOn(order.dueDate) : null}
+            ranOutOn={ranOut}
             events={history?.data?.events}
             busy={busy}
             failed={history !== null && !history.data}

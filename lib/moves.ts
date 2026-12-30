@@ -1,7 +1,7 @@
-import { HOLDABLE_STAGES, ON_HOLD, STAGES, type Stage } from "./orders";
+import { HOLDABLE_STAGES, ON_HOLD, REJECTED, STAGES, type Stage } from "./orders";
 
 export type Move = {
-  action: "advance" | "hold" | "resume";
+  action: "advance" | "hold" | "resume" | "reject";
   toStage: Stage;
 };
 
@@ -15,12 +15,17 @@ export function allowedMoves(stage: string, heldFrom: string | null, rejected: b
   if (rejected) return [];
   if (stage === ON_HOLD) {
     const returnTo = HOLDABLE_STAGES.find((value) => value === heldFrom);
-    return returnTo ? [{ action: "resume", toStage: returnTo }] : [];
+    if (!returnTo) return [];
+    return [
+      { action: "resume", toStage: returnTo },
+      { action: "reject", toStage: REJECTED },
+    ];
   }
   const index = HOLDABLE_STAGES.findIndex((value) => value === stage);
   if (index === -1) return [];
   return [
     { action: "advance", toStage: STAGES[index + 1] },
     { action: "hold", toStage: ON_HOLD },
+    { action: "reject", toStage: REJECTED },
   ];
 }

@@ -1,29 +1,29 @@
 import { dueDateFor } from "./calendar";
 import type { PrismaClient } from "./generated/prisma/client";
-import { normalizeEmail, normalizeReference, ON_HOLD, type Service, type STAGES } from "./orders";
-import { isRejected, rejectedOn } from "./rejection";
+import { normalizeEmail, normalizeReference, ON_HOLD, REJECTED, type Service, type STAGES } from "./orders";
+import { holdRanOut, ranOutOn } from "./rejection";
 
 /** Everything a customer may see. Add a field only if it is safe to publish. */
 export type PublicStatus = {
   reference: string;
   service: Service;
-  /** A held order shows the stage it was held at. */
+  /** A held or rejected order shows the stage it stopped at. */
   stage: PublicStage;
   /** The calendar date of the last change, YYYY-MM-DD. */
   updatedOn: string;
   message: string;
   /**
-   * Only for a hold that the customer has to clear. It is left out completely for
+   * A rejection, or a hold that the customer has to clear. It is left out completely for
    * an internal hold, so that answer looks the same as for an order with no hold.
    */
-  hold?: PublicHold;
+  problem?: PublicProblem;
 };
 
-export type PublicHold = {
+export type PublicProblem = {
   reason: string;
-  /** Null if the order was already late when it was put on hold. */
+  /** Null if staff rejected the order, or it was already late when it was put on hold. */
   fixBy: string | null;
-  /** The fix-by date has passed, so the order is closed. */
+  /** The order is closed and cannot continue. */
   rejected: boolean;
 };
 
@@ -64,28 +64,38 @@ export async function findPublicStatus(
       heldFrom: true,
       holdReason: true,
       holdReasonType: true,
+      rejectReason: true,
       receivedOn: true,
       stageSince: true,
     },
   });
   if (!order) return null;
 
-  const stage = (order.stage === ON_HOLD ? order.heldFrom : order.stage) as PublicStage;
+  const stopped = order.stage === ON_HOLD || order.stage === REJECTED;
+  const stage = (stopped ? order.heldFrom : order.stage) as PublicStage;
   const message = MESSAGES[stage];
   if (!message) throw new Error("An order has an unknown stage");
   // Import checks the value.
   const service = order.service as Service;
   const status = { reference: order.reference, service, stage, updatedOn: order.stageSince, message };
+  if (order.stage === REJECTED) {
+    if (!order.rejectReason) throw new Error("A rejected order has no reason");
+    return {
+      ...status,
+      message: "Your order was rejected and won’t go any further.",
+      problem: { reason: order.rejectReason, fixBy: null, rejected: true },
+    };
+  }
   if (order.stage !== ON_HOLD || order.holdReasonType !== "CUSTOMER" || !order.holdReason) return status;
 
   const dueDate = dueDateFor(order.receivedOn, service);
-  const rejected = isRejected(order, dueDate, today);
+  const rejected = holdRanOut(order, dueDate, today);
   return {
     ...status,
-    updatedOn: rejected ? rejectedOn(dueDate) : order.stageSince,
+    updatedOn: rejected ? ranOutOn(dueDate) : order.stageSince,
     message: rejected
       ? "Your order was rejected because the problem below wasn’t fixed in time."
       : "Your order is on hold. We need something from you before we can continue.",
-    hold: { reason: order.holdReason, fixBy: order.stageSince <= dueDate ? dueDate : null, rejected },
+    problem: { reason: order.holdReason, fixBy: order.stageSince <= dueDate ? dueDate : null, rejected },
   };
 }

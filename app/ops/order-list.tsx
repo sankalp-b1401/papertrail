@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useRef, useState } from "react";
 import type { Flag } from "../../lib/calendar";
 import { FLAG_LABELS, formatDate, SERVICE_LABELS, STAGE_LABELS } from "../../lib/labels";
-import type { OrderListItem, OrderListResponse } from "../../lib/order-list";
+import { isAtStage, type OrderListItem, type OrderListResponse } from "../../lib/order-list";
 import { normalizeReference, ON_HOLD, type Stage, STORED_STAGES } from "../../lib/orders";
 import { type Priority, priorityOf, sortByPriority } from "../../lib/priorities";
 import { Icon } from "../ui-icon";
@@ -24,9 +24,7 @@ const NO_FILTERS: Filters = { flags: [], stage: "", search: "" };
 
 function matches(order: OrderListItem, { flags, stage, search }: Filters) {
   return (
-    (!stage || order.stage === stage) &&
-    // A rejected order is saved as on hold, but it is no longer waiting.
-    !(stage === ON_HOLD && order.flag === "REJECTED") &&
+    (!stage || isAtStage(order, stage)) &&
     (flags.length === 0 || flags.includes(order.flag)) &&
     order.reference.includes(normalizeReference(search))
   );
@@ -81,7 +79,7 @@ export function OrderList() {
     flagTab("AT_RISK"),
     {
       label: STAGE_LABELS[ON_HOLD],
-      count: all?.filter((order) => order.stage === ON_HOLD && order.flag !== "REJECTED").length,
+      count: all?.filter((order) => isAtStage(order, ON_HOLD)).length,
       pressed: stage === ON_HOLD,
       choose: () => show({ stage: stage === ON_HOLD ? "" : ON_HOLD }),
     },
