@@ -4,6 +4,7 @@ import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 
 import { SERVICE_LABELS, STAGE_LABELS } from "../../lib/labels";
 import type { Move } from "../../lib/moves";
 import type { OrderListItem } from "../../lib/order-list";
+import fields from "../field.module.css";
 import { Icon } from "../ui-icon";
 import styles from "./ops.module.css";
 
@@ -165,7 +166,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
           </p>
         </div>
 
-        <div className={styles.field}>
+        <div className={fields.field}>
           <label htmlFor="change-actor">Your name (required)</label>
           <input
             ref={actorRef}
@@ -179,7 +180,7 @@ export function ChangeDialog({ order, move, onDismiss, onSaved, onRejected }: Pr
           {errors.actor && <p id="change-actor-error">{errors.actor}</p>}
         </div>
         {holding && (
-          <div className={styles.field}>
+          <div className={fields.field}>
             <label htmlFor="change-reason">Reason for hold (required)</label>
             <textarea
               ref={reasonRef}

@@ -9,9 +9,6 @@ export default function HomePage() {
         <img src="/brand/papertrail-horizontal.png" width={176} height={51} alt="PaperTrail" />
         <h1>Order tracking</h1>
         <p>See what’s due, spot delays and follow each document from receipt to delivery.</p>
-        <Link href="/ops" className="button-primary">
-          View orders <Icon name="arrow" />
-        </Link>
       </div>
       <svg className={styles.art} viewBox="0 0 440 380" fill="none" aria-hidden="true">
         <circle cx="220" cy="190" r="178" fill="var(--on-track-fill)" />
@@ -31,6 +28,45 @@ export default function HomePage() {
           <circle cx="402" cy="94" r="7" fill="var(--papertrail-mint)" />
         </g>
       </svg>
+      <div className={styles.choices}>
+        <Choice
+          href="/ops"
+          icon="all"
+          audience="For operations teams"
+          title="View orders list"
+          text="Spot late orders, move them forward and see who changed what."
+        />
+        <Choice
+          href="/status"
+          icon="person"
+          audience="For customers"
+          title="View order status"
+          text="Check where your order stands with your reference and email."
+        />
+      </div>
     </main>
+  );
+}
+
+type ChoiceProps = {
+  href: string;
+  icon: "all" | "person";
+  audience: string;
+  title: string;
+  text: string;
+};
+
+function Choice({ href, icon, audience, title, text }: ChoiceProps) {
+  return (
+    <section className={styles.choice}>
+      <span className={styles.symbol}><Icon name={icon} size={24} /></span>
+      <div>
+        <p className={styles.audience}>{audience}</p>
+        {/* The link covers the whole card. */}
+        <h2><Link href={href}>{title}</Link></h2>
+        <p>{text}</p>
+      </div>
+      <span className={styles.go}><Icon name="arrow" /></span>
+    </section>
   );
 }

@@ -4,9 +4,10 @@
   margin: auto;
   padding: 3rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.2fr 1fr;
   align-items: center;
-  gap: 3rem;
+  align-content: center;
+  gap: 2.5rem 3rem;
 }
 
 .intro h1 {
@@ -22,30 +23,81 @@
   color: var(--secondary);
 }
 
-.intro a {
-  margin-top: 2rem;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
+.art { width: min(100%, 23rem); margin: auto; color: var(--papertrail-petrol); }
+
+.choices {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
-  padding: 0.875rem 1.5rem;
 }
 
-.art { width: 100%; color: var(--papertrail-petrol); }
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  border: 1px solid var(--separator);
+  border-radius: 16px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.choice:hover { border-color: var(--papertrail-petrol); }
+.choice p { font-size: 0.875rem; line-height: 1.25rem; color: var(--secondary); }
+.choice .audience { font-weight: 600; }
+
+.choice h2 {
+  margin: 0.125rem 0 0.375rem;
+  font: 800 1.5rem/2rem Figtree, system-ui, sans-serif;
+}
+
+.choice a { text-decoration: none; }
+.choice a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.choice a:focus-visible { outline: none; box-shadow: none; }
+.choice a:focus-visible::after {
+  outline: 3px solid var(--papertrail-petrol);
+  outline-offset: 3px;
+}
+
+.symbol, .go { display: grid; place-items: center; color: var(--papertrail-petrol); }
+
+.symbol {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  background: var(--papertrail-mint);
+}
+
+.go {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 8px;
+}
+
+.choice:hover .go { background: var(--papertrail-petrol); color: var(--papertrail-ivory); }
+
+@media (max-width: 940px) {
+  .choice { gap: 1rem; padding: 1.25rem; }
+  .choice h2 { font-size: 1.25rem; line-height: 1.75rem; }
+  .symbol { width: 2.75rem; height: 2.75rem; }
+  .go { width: 1.5rem; }
+}
 
 @media (max-width: 767px) {
   .welcome {
     grid-template-columns: 1fr;
-    padding: 2rem 1.5rem;
-    max-width: 28rem;
-    text-align: center;
-    align-content: center;
-    gap: 1.5rem;
+    padding: 2rem 1rem;
+    max-width: 30rem;
+    gap: 2rem;
   }
 
-  .intro { display: grid; justify-items: center; }
+  .intro { display: grid; justify-items: center; text-align: center; }
   .intro h1 { margin-top: 1.5rem; }
   .intro p { font-size: 1rem; }
-  .intro a { margin-top: 1.5rem; }
-  .art { width: min(100%, 30svh); margin: auto; }
+  /* The two choices matter more than the picture on a small screen. */
+  .art { display: none; }
+  .choices { grid-template-columns: 1fr; gap: 1rem; }
 }

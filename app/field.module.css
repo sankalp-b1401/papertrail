@@ -1,0 +1,17 @@
+.field { display: grid; gap: 0.5rem; }
+.field label { font-size: 0.875rem; font-weight: 600; line-height: 1.25rem; }
+
+.field input, .field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  background: white;
+}
+
+.field textarea { resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--late); }
+
+/* An error message. "div" outranks the paragraph color set by dialogs. */
+div.field p { color: var(--late); font-size: 0.875rem; line-height: 1.25rem; }
